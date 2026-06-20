@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/api-client';
 import { unwrapList, isUuid } from '@/lib/api-helpers';
 import { toast } from '@/store/use-toast-store';
-import { AlertCircle, Loader2, Pill, ShieldCheck, Plus, X, Trash2 } from 'lucide-react';
+import { AlertCircle, Loader2, Pill, ShieldCheck, Plus, X, Trash2, RotateCcw } from 'lucide-react';
 import Breadcrumbs from '@/components/ui/breadcrumbs';
 
 export default function PrescriptionsPage() {
@@ -18,6 +18,7 @@ export default function PrescriptionsPage() {
  const [isModalOpen, setIsModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [repeatSource, setRepeatSource] = useState<any | null>(null);
   const [selectedPatient, setSelectedPatient] = useState('');
  const [items, setItems] = useState<any[]>([{ medication_name: '', dosage: '', frequency: '', duration_days: '', instructions: '' }]);
 
@@ -62,6 +63,31 @@ export default function PrescriptionsPage() {
  setItems(newItems);
  };
 
+
+  const openRepeatPrescription = (rx: any) => {
+    const repeatedItems = (rx.items || []).map((item: any) => ({
+      medication_name: item.medication_name || '',
+      active_ingredient: item.active_ingredient || '',
+      dosage: item.dosage || '',
+      frequency: item.frequency || '',
+      duration_days: item.duration_days ? String(item.duration_days) : '',
+      instructions: item.instructions || '',
+    }));
+
+    setRepeatSource(rx);
+    setSelectedPatient(rx.patient_id || rx.patient?.id || '');
+    setItems(repeatedItems.length > 0 ? repeatedItems : [{ medication_name: '', dosage: '', frequency: '', duration_days: '', instructions: '' }]);
+    setIsModalOpen(true);
+  };
+
+  const closePrescriptionModal = () => {
+    if (submitting) return;
+    setIsModalOpen(false);
+    setRepeatSource(null);
+    setSelectedPatient('');
+    setItems([{ medication_name: '', dosage: '', frequency: '', duration_days: '', instructions: '' }]);
+  };
+
   const handleDelete = async (id: string) => {
     try {
       await apiClient.delete(`/prescriptions/${id}`);
@@ -102,8 +128,9 @@ export default function PrescriptionsPage() {
  })),
  };
  await apiClient.post('/prescriptions', payload);
- toast.success(t('prescriptions.create_success'), t('prescriptions.create_success_title'));
+ toast.success(repeatSource ? t('prescriptions.repeat_success') : t('prescriptions.create_success'), t('prescriptions.create_success_title'));
  setIsModalOpen(false);
+ setRepeatSource(null);
  setSelectedPatient('');
  setItems([{ medication_name: '', dosage: '', frequency: '', duration_days: '', instructions: '' }]);
  loadPrescriptions();
@@ -177,6 +204,16 @@ export default function PrescriptionsPage() {
  {rx.is_cancelled ? t('prescriptions.cancelled') : t('prescriptions.active')}
  </span>
  </td>
+ <td className="px-5 py-4 text-right">
+ <button
+ type="button"
+ onClick={() => openRepeatPrescription(rx)}
+ className="inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-semibold text-sky-700 hover:bg-sky-100 transition-colors"
+ >
+ <RotateCcw className="h-3.5 w-3.5" />
+ {t('prescriptions.repeat')}
+ </button>
+ </td>
  </tr>
  ))}
  </tbody>
@@ -189,13 +226,20 @@ export default function PrescriptionsPage() {
  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-sm overflow-y-auto">
  <div className="bg-white rounded-3xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
  <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 sticky top-0 bg-white z-10">
- <h2 className="text-lg font-bold text-slate-900 ">{t('prescriptions.new_prescription')}</h2>
- <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors">
+ <h2 className="text-lg font-bold text-slate-900 ">{repeatSource ? t('prescriptions.repeat_prescription') : t('prescriptions.new_prescription')}</h2>
+ <button onClick={closePrescriptionModal} className="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors">
  <X className="w-5 h-5" />
  </button>
  </div>
 
  <form onSubmit={handleSubmit} className="p-6 space-y-6">
+ {repeatSource && (
+ <div className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-700">
+ {t('prescriptions.repeat_notice', {
+ date: repeatSource.signed_at ? new Date(repeatSource.signed_at).toLocaleDateString() : t('prescriptions.previous_visit'),
+ })}
+ </div>
+ )}
  <div className="space-y-1.5">
  <label className="text-xs font-semibold text-slate-500">{t('prescriptions.patient_label')}</label>
  <select
@@ -283,7 +327,7 @@ export default function PrescriptionsPage() {
  <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 ">
  <button
  type="button"
- onClick={() => setIsModalOpen(false)}
+ onClick={closePrescriptionModal}
  className="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
  >
  {t('prescriptions.cancel')}
@@ -294,7 +338,7 @@ export default function PrescriptionsPage() {
  className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-sm font-semibold disabled:opacity-50 transition-all shadow-md"
  >
  {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
- {t('prescriptions.create_prescription')}
+ {repeatSource ? t('prescriptions.repeat_prescription') : t('prescriptions.create_prescription')}
  </button>
  </div>
  </form>

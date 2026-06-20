@@ -535,7 +535,12 @@
     "delete_title": "Fshi recetën",
     "delete_confirm": "Jeni i sigurt që dëshironi të fshini këtë recetë? Ky veprim nuk mund të zhbëhet.",
     "no_id": "Pa ID",
-    "failed_load_patients": "Nuk u ngarkuan pacientet"
+    "failed_load_patients": "Nuk u ngarkuan pacientët",
+    "repeat": "Përsërit",
+    "repeat_prescription": "Përsërit recetën",
+    "repeat_success": "Receta u përsërit",
+    "previous_visit": "vizita e mëparshme",
+    "repeat_notice": "Po përsëritet receta nga {{date}}. Kontrolloni medikamentet para ruajtjes; do të gjenerohet një nënshkrim i ri dixhital."
   },
   "status": {
     "COMPLETED": "Kryer",

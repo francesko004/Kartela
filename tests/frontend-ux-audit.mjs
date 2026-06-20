@@ -60,6 +60,11 @@ const checks = [
     pattern: /toast\.(?:success|error|info|warning)\('\w/,
     message: 'Lab detail toast messages must use i18n t() keys.',
   },
+  {
+    file: 'frontend/src/app/dashboard/prescriptions/page.tsx',
+    pattern: /Repeating prescription from|previous visit|Prescription repeated|Repeat Prescription|>Repeat</,
+    message: 'Repeat prescription workflow copy must use i18n t() keys.',
+  },
 ];
 
 const failures = [];

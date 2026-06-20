@@ -3,6 +3,27 @@ import path from 'node:path';
 
 const root = process.cwd();
 const checks = [
+
+  {
+    file: 'frontend/src/app/admin/subscriptions/page.tsx',
+    pattern: /\bwindow\.confirm\s*\(/,
+    message: 'Admin subscriptions must use ConfirmDialog instead of native confirm().',
+  },
+  {
+    file: 'frontend/src/app/admin/plans/page.tsx',
+    pattern: /\bwindow\.confirm\s*\(/,
+    message: 'Admin plans must use ConfirmDialog instead of native confirm().',
+  },
+  {
+    file: 'frontend/src/app/admin/tenants/page.tsx',
+    pattern: /\bwindow\.confirm\s*\(/,
+    message: 'Admin tenants must use ConfirmDialog instead of native confirm().',
+  },
+  {
+    file: 'frontend/src/app/admin/users/page.tsx',
+    pattern: /\bwindow\.confirm\s*\(/,
+    message: 'Admin users must use ConfirmDialog instead of native confirm().',
+  },
   {
     file: 'frontend/src/components/dashboard/billing-page.tsx',
     pattern: /\b(?:window\.)?confirm\s*\(/,

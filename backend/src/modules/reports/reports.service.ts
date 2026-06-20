@@ -788,32 +788,78 @@ export class ReportsService {
     monthStart.setDate(1);
     monthStart.setHours(0, 0, 0, 0);
 
-    const [patients, invoices, prescriptions, labOrders, auditEvents] = await Promise.all([
+    const previousMonthStart = new Date(monthStart);
+    previousMonthStart.setMonth(previousMonthStart.getMonth() - 1);
+
+    const [patients, newPatientsThisMonth, newPatientsPreviousMonth, invoices, previousInvoices, prescriptions, labOrders, auditEvents, appointments, doctorWorkload] = await Promise.all([
       this.prisma.client.patient.count({ where: { tenant_id: tenantId } }),
+      this.prisma.client.patient.count({ where: { tenant_id: tenantId, created_at: { gte: monthStart } } }),
+      this.prisma.client.patient.count({ where: { tenant_id: tenantId, created_at: { gte: previousMonthStart, lt: monthStart } } }),
       this.prisma.client.invoice.findMany({
         where: { tenant_id: tenantId, created_at: { gte: monthStart } },
+        select: { status: true, grand_total: true },
+      }),
+      this.prisma.client.invoice.findMany({
+        where: { tenant_id: tenantId, created_at: { gte: previousMonthStart, lt: monthStart } },
         select: { status: true, grand_total: true },
       }),
       this.prisma.client.prescription.count({ where: { tenant_id: tenantId, created_at: { gte: monthStart } } }),
       this.prisma.client.labOrder.count({ where: { tenant_id: tenantId, created_at: { gte: monthStart } } }),
       this.prisma.client.auditLog.count({ where: { tenant_id: tenantId, created_at: { gte: monthStart } } }),
+      this.prisma.client.appointment.groupBy({
+        by: ['status'],
+        where: { tenant_id: tenantId, scheduled_at: { gte: monthStart } },
+        _count: { _all: true },
+      }),
+      this.prisma.client.appointment.groupBy({
+        by: ['doctor_id'],
+        where: { tenant_id: tenantId, scheduled_at: { gte: monthStart } },
+        _count: { _all: true },
+        orderBy: { _count: { doctor_id: 'desc' } },
+        take: 5,
+      }),
     ]);
 
     const paidRevenue = invoices
       .filter((invoice) => invoice.status === InvoiceStatus.PAID)
       .reduce((sum, invoice) => sum + Number(invoice.grand_total), 0);
+    const previousPaidRevenue = previousInvoices
+      .filter((invoice) => invoice.status === InvoiceStatus.PAID)
+      .reduce((sum, invoice) => sum + Number(invoice.grand_total), 0);
+
+    const doctorIds = doctorWorkload.map((entry) => entry.doctor_id);
+    const doctors = await this.prisma.client.user.findMany({
+      where: { id: { in: doctorIds } },
+      select: { id: true, first_name: true, last_name: true },
+    });
+    const doctorsById = new Map(doctors.map((doctor) => [doctor.id, doctor]));
 
     return {
       month_start: monthStart.toISOString(),
       total_patients: patients,
+      new_patients_this_month: newPatientsThisMonth,
+      new_patients_previous_month: newPatientsPreviousMonth,
       invoices_created: invoices.length,
       paid_revenue: paidRevenue,
+      previous_paid_revenue: previousPaidRevenue,
       open_revenue: invoices
         .filter((invoice) => invoice.status !== InvoiceStatus.PAID && invoice.status !== InvoiceStatus.CANCELLED)
         .reduce((sum, invoice) => sum + Number(invoice.grand_total), 0),
       prescriptions_created: prescriptions,
       lab_orders_created: labOrders,
       audit_events: auditEvents,
+      appointment_statuses: appointments.map((entry) => ({
+        status: entry.status,
+        count: entry._count._all,
+      })),
+      doctor_workload: doctorWorkload.map((entry) => {
+        const doctor = doctorsById.get(entry.doctor_id);
+        return {
+          doctor_id: entry.doctor_id,
+          doctor_name: doctor ? `Dr. ${doctor.first_name} ${doctor.last_name}` : 'Unknown doctor',
+          appointments: entry._count._all,
+        };
+      }),
     };
   }
 }

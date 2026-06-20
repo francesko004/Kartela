@@ -292,7 +292,16 @@
     "no_interactions": "Nuk u zbuluan ndërveprime apo kundërindikacione të njohura.",
     "interactions_hint": "Shtoni medikamente në recetë për të kontrolluar automatikisht ndërveprimet klinike me AI.",
     "new_prescription": "Recetë e Re",
-    "schedule_appt": "Cakto Takim"
+    "schedule_appt": "Cakto Takim",
+    "failed_generate": "Dështoi gjenerimi i shënimit SOAP",
+    "failed_translate": "Dështoi përkthimi i shënimit EMR",
+    "failed_save": "Ndodhi një gabim gjatë ruajtjes së të dhënave EMR",
+    "medication_name_placeholder": "p.sh. Paracetamol 500mg",
+    "active_ingredient_placeholder": "p.sh. Acetaminophen",
+    "dosage_placeholder": "p.sh. 1 tabletë",
+    "frequency_placeholder": "p.sh. Çdo 8 orë (3x/ditë)",
+    "duration_placeholder": "p.sh. 5",
+    "instructions_placeholder": "p.sh. Pas buke me një gotë ujë"
   },
   "calendar": {
     "new_appointment": "Takim i Ri",

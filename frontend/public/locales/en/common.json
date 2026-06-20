@@ -292,7 +292,16 @@
     "no_interactions": "No known drug-drug interactions detected.",
     "interactions_hint": "Add medications to the prescription list to automatically verify contraindications.",
     "new_prescription": "New Prescription",
-    "schedule_appt": "Schedule Appointment"
+    "schedule_appt": "Schedule Appointment",
+    "failed_generate": "Failed to generate SOAP note",
+    "failed_translate": "Failed to translate EMR note",
+    "failed_save": "Error occurred while saving EMR data",
+    "medication_name_placeholder": "e.g. Paracetamol 500mg",
+    "active_ingredient_placeholder": "e.g. Acetaminophen",
+    "dosage_placeholder": "e.g. 1 tablet",
+    "frequency_placeholder": "e.g. Every 8 hours (3x/day)",
+    "duration_placeholder": "e.g. 5",
+    "instructions_placeholder": "e.g. After meals with a glass of water"
   },
   "calendar": {
     "new_appointment": "New Appointment",

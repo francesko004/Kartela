@@ -5,8 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/api-client';
 import { useForm } from 'react-hook-form';
-import { FormRenderer } from '@/components/forms/form-renderer';
-import { FormSchema } from '@/types/form-schema';
 import { ICD10_DATABASE } from '@/lib/icd10-database';
 import Breadcrumbs from '@/components/ui/breadcrumbs';
 import {
@@ -28,15 +26,6 @@ import {
 } from 'lucide-react';
 
 
-
-const SOAP_SCHEMA: FormSchema = {
- fields: [
- { name: 'subjective', label: 'Subjective', type: 'textarea', placeholder: 'Chief complaints, symptoms...' },
- { name: 'objective', label: 'Objective', type: 'textarea', placeholder: 'Physical exam findings...' },
- { name: 'assessment', label: 'Assessment', type: 'textarea', placeholder: 'Diagnosis/Assessment...' },
- { name: 'plan', label: 'Plan', type: 'textarea', placeholder: 'Recommendations/Orders...' },
- ]
-};
 
 export default function SoapNotePage({ params: paramsPromise }: { params: Promise<{ id: string }> }) {
  const params = use(paramsPromise);
@@ -130,7 +119,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  setAssessment((res.data?.data || res.data).assessment);
  setPlan((res.data?.data || res.data).plan);
  } catch (err: any) {
- setErrorMsg(err.response?.data?.message || 'Failed to generate SOAP note');
+ setErrorMsg(err.response?.data?.message || t('soap.failed_generate'));
  } finally {
  setGeneratingSoap(false);
  }
@@ -161,7 +150,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  }
  }
  } catch (err: any) {
- setErrorMsg(err.response?.data?.message || 'Failed to translate EMR note');
+ setErrorMsg(err.response?.data?.message || t('soap.failed_translate'));
  } finally {
  setTranslating(false);
  }
@@ -276,7 +265,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  }, 1500);
 
  } catch (err: any) {
- setErrorMsg(err.response?.data?.message || 'Error occurred while saving EMR data');
+ setErrorMsg(err.response?.data?.message || t('soap.failed_save'));
  setSavingNote(false);
  }
  };
@@ -639,7 +628,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  type="text"
  value={medName}
  onChange={(e) => setMedName(e.target.value)}
- placeholder="p.sh. Paracetamol 500mg"
+ placeholder={t('soap.medication_name_placeholder')}
  className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none"
  />
  </div>
@@ -652,7 +641,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  type="text"
  value={activeIng}
  onChange={(e) => setActiveIng(e.target.value)}
- placeholder="p.sh. Acetaminophen"
+ placeholder={t('soap.active_ingredient_placeholder')}
  className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none"
  />
  </div>
@@ -665,7 +654,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  type="text"
  value={dosage}
  onChange={(e) => setDosage(e.target.value)}
- placeholder="p.sh. 1 tabletë"
+ placeholder={t('soap.dosage_placeholder')}
  className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none"
  />
  </div>
@@ -678,7 +667,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  type="text"
  value={frequency}
  onChange={(e) => setFrequency(e.target.value)}
- placeholder="p.sh. Çdo 8 orë (3x/ditë)"
+ placeholder={t('soap.frequency_placeholder')}
  className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none"
  />
  </div>
@@ -691,7 +680,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  type="number"
  value={duration}
  onChange={(e) => setDuration(e.target.value)}
- placeholder="p.sh. 5"
+ placeholder={t('soap.duration_placeholder')}
  className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none"
  />
  </div>
@@ -704,7 +693,7 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  type="text"
  value={instructions}
  onChange={(e) => setInstructions(e.target.value)}
- placeholder="p.sh. Pas buke me një gotë ujë"
+ placeholder={t('soap.instructions_placeholder')}
  className="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-sky-500 focus:outline-none"
  />
  </div>

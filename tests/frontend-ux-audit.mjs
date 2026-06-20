@@ -3,6 +3,12 @@ import path from 'node:path';
 
 const root = process.cwd();
 const checks = [
+  {
+    file: 'frontend/src/components/dashboard/soap-page.tsx',
+    pattern: /Failed to generate SOAP note|Failed to translate EMR note|Error occurred while saving EMR data|placeholder="p\.sh\./,
+    message: 'SOAP workflow errors and medication placeholders must use i18n t() keys.',
+  },
+
 
   {
     file: 'frontend/src/app/admin/subscriptions/page.tsx',

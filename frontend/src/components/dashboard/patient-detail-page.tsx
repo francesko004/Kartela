@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import apiClient from '@/lib/api-client';
 import { VitalsTrendChart } from '@/components/dashboard/vitals-trend-chart';
-import { Heart, Thermometer, Activity, FileText, ArrowLeft, Plus, Loader2, AlertTriangle, Upload, Trash2, Download, File, Calendar, Pill, Receipt, Clock } from 'lucide-react';
+import { Heart, Thermometer, Activity, FileText, ArrowLeft, Plus, Loader2, AlertTriangle, Upload, Trash2, Download, File, Calendar, Pill, Receipt, Clock, Edit3, ShieldAlert, Stethoscope, History } from 'lucide-react';
 import Breadcrumbs from '@/components/ui/breadcrumbs';
+import Modal from '@/components/ui/modal';
+import { toast } from '@/store/use-toast-store';
 
 const calculateAge = (dobString?: string) => {
  if (!dobString) return '-';
@@ -27,8 +29,7 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  const [loading, setLoading] = useState(true);
  const [error, setError] = useState('');
 
- useEffect(() => {
- async function fetchPatient() {
+ const fetchPatient = async () => {
  try {
  setLoading(true);
  setError('');
@@ -43,7 +44,9 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  } finally {
  setLoading(false);
  }
- }
+ };
+
+ useEffect(() => {
  fetchPatient();
  }, [params.id]);
 
@@ -74,6 +77,8 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
 
  const latestVitals = vitalsSigns[0] || null;
  const maxBP = vitalsData.length > 0 ? Math.max(...vitalsData.map((v: any) => v.systolic), 140) : 140;
+ const medicalInfo = patient.medical_info || {};
+ const activeMedicationCount = medicalInfo.medications?.length || patient.prescriptions?.filter((p: any) => !p.is_cancelled).length || 0;
 
  return (
  <div className="space-y-6">
@@ -95,11 +100,18 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 p-5 shadow-sm">
  <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
  <span className="text-slate-500 dark:text-slate-400">{t('patient_file.gender')}: <strong className="text-slate-900 dark:text-white ">{patient.gender}, {calculateAge(patient.date_of_birth)} {t('patients.age_years')}</strong></span>
- <span className="text-slate-500 dark:text-slate-400">{t('patient_file.allergies')}: <strong className="text-red-500">{(patient.medical_info?.allergies || []).join(', ') || t('common.none')}</strong></span>
+ <span className="text-slate-500 dark:text-slate-400">{t('patient_file.allergies')}: <strong className="text-red-500">{(medicalInfo.allergies || []).join(', ') || t('common.none')}</strong></span>
  <span className="text-slate-500 dark:text-slate-400">{t('patient_file.insurance')}: <strong className="text-emerald-600">{patient.insurance_provider || 'FSDKSH'} ({t('patient_file.active')})</strong></span>
  <span className="text-slate-500 dark:text-slate-400">{t('patient_file.phone')}: <strong className="text-slate-900 dark:text-white ">{patient.phone || '-'}</strong></span>
  </div>
  </div>
+
+ <MedicalSummary
+ patientId={params.id}
+ medicalInfo={medicalInfo}
+ activeMedicationCount={activeMedicationCount}
+ onSaved={fetchPatient}
+ />
 
  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
  {/* Vitals chart */}
@@ -218,6 +230,120 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
 
       <PatientTimeline timeline={timeline} lang={lang} />
     </div>
+  );
+}
+
+
+const splitList = (value: string) => value.split('\n').map((item) => item.trim()).filter(Boolean);
+
+function MedicalSummary({ patientId, medicalInfo, activeMedicationCount, onSaved }: { patientId: string; medicalInfo: any; activeMedicationCount: number; onSaved: () => Promise<void> }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({
+    allergies: '',
+    chronic_diseases: '',
+    medications: '',
+    surgeries: '',
+    vaccinations: '',
+    family_history: '',
+  });
+
+  const openEditor = () => {
+    setForm({
+      allergies: (medicalInfo.allergies || []).join('\n'),
+      chronic_diseases: (medicalInfo.chronic_diseases || []).join('\n'),
+      medications: (medicalInfo.medications || []).join('\n'),
+      surgeries: (medicalInfo.surgeries || []).join('\n'),
+      vaccinations: (medicalInfo.vaccinations || []).join('\n'),
+      family_history: medicalInfo.family_history || '',
+    });
+    setIsOpen(true);
+  };
+
+  const saveMedicalInfo = async () => {
+    setSaving(true);
+    try {
+      await apiClient.patch(`/patients/${patientId}/medical-info`, {
+        allergies: splitList(form.allergies),
+        chronic_diseases: splitList(form.chronic_diseases),
+        medications: splitList(form.medications),
+        surgeries: splitList(form.surgeries),
+        vaccinations: splitList(form.vaccinations),
+        family_history: form.family_history.trim(),
+      });
+      await onSaved();
+      toast.success('Medical summary updated');
+      setIsOpen(false);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || 'Failed to update medical summary');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const summaryCards = [
+    { icon: ShieldAlert, label: 'Allergies', value: (medicalInfo.allergies || []).join(', ') || 'None recorded', tone: 'text-red-600', bg: 'bg-red-50 dark:bg-red-950/40' },
+    { icon: Stethoscope, label: 'Chronic conditions', value: (medicalInfo.chronic_diseases || []).join(', ') || 'None recorded', tone: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-950/40' },
+    { icon: Pill, label: 'Current medications', value: (medicalInfo.medications || []).join(', ') || `${activeMedicationCount} active prescriptions`, tone: 'text-violet-600', bg: 'bg-violet-50 dark:bg-violet-950/40' },
+    { icon: History, label: 'Family history', value: medicalInfo.family_history || 'Not recorded', tone: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-950/40' },
+  ];
+
+  return (
+    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 p-5 shadow-sm">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-4">
+        <div>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Medical Summary</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Critical clinical context shown before visits and prescribing.</p>
+        </div>
+        <button onClick={openEditor} className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/60 transition-colors">
+          <Edit3 className="h-4 w-4" />
+          Edit summary
+        </button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {summaryCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div key={card.label} className="rounded-2xl border border-slate-100 dark:border-slate-800 p-4">
+              <div className={`h-10 w-10 rounded-xl ${card.bg} ${card.tone} flex items-center justify-center mb-3`}>
+                <Icon className="h-5 w-5" />
+              </div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{card.label}</p>
+              <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-white line-clamp-3">{card.value}</p>
+            </div>
+          );
+        })}
+      </div>
+      <Modal isOpen={isOpen} onClose={() => !saving && setIsOpen(false)} title="Edit Medical Summary" maxWidth="max-w-3xl">
+        <div className="p-6 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              ['allergies', 'Allergies', 'One allergy per line'],
+              ['chronic_diseases', 'Chronic conditions', 'One condition per line'],
+              ['medications', 'Current medications', 'One medication per line'],
+              ['surgeries', 'Surgeries', 'One surgery per line'],
+              ['vaccinations', 'Vaccinations', 'One vaccination per line'],
+            ].map(([key, label, placeholder]) => (
+              <label key={key} className="block">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</span>
+                <textarea value={(form as any)[key]} onChange={(e) => setForm((prev) => ({ ...prev, [key]: e.target.value }))} placeholder={placeholder} rows={4} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              </label>
+            ))}
+            <label className="block md:col-span-2">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Family history</span>
+              <textarea value={form.family_history} onChange={(e) => setForm((prev) => ({ ...prev, family_history: e.target.value }))} placeholder="Relevant family history" rows={3} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+            </label>
+          </div>
+          <div className="flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
+            <button onClick={() => setIsOpen(false)} disabled={saving} className="min-h-11 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Cancel</button>
+            <button onClick={saveMedicalInfo} disabled={saving} className="min-h-11 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 disabled:opacity-60 inline-flex items-center gap-2">
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save summary
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </section>
   );
 }
 

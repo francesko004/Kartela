@@ -3,6 +3,7 @@ import { SubscriptionService } from './subscription.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { PokpayService } from '../pokpay/pokpay.service.js';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
+import { SubscriptionPlan } from '@prisma/client';
 
 describe('SubscriptionService', () => {
   let service: SubscriptionService;
@@ -15,7 +16,7 @@ describe('SubscriptionService', () => {
 
   const mockPlan = {
     id: 'plan-uuid-1',
-    name: 'PRO',
+    name: 'PREMIUM',
     is_active: true,
     price_monthly: 2500,
     price_yearly: 25000,
@@ -84,7 +85,7 @@ describe('SubscriptionService', () => {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
       tenant: {
-        update: jest.fn().mockResolvedValue({ id: tenantId, subscription_plan: 'PRO' }),
+        update: jest.fn().mockResolvedValue({ id: tenantId, subscription_plan: SubscriptionPlan.PREMIUM }),
       },
     };
 
@@ -253,7 +254,24 @@ describe('SubscriptionService', () => {
           data: { status: 'ACTIVE' },
         }),
       );
-      expect(mockPrismaClient.tenant.update).toHaveBeenCalled();
+      expect(mockPrismaClient.tenant.update).toHaveBeenCalledWith({
+        where: { id: tenantId },
+        data: { subscription_plan: SubscriptionPlan.PREMIUM },
+      });
+    });
+
+    it('defaults tenant plan to FREE when a paid plan name is not supported by the tenant enum', async () => {
+      mockPrismaClient.subscription.findFirst.mockResolvedValueOnce(mockSubscription);
+      mockPrismaClient.subscriptionPayment.findFirst.mockResolvedValue(mockPayment);
+      mockPokpay.getOrder.mockResolvedValue({ id: 'order-123', status: 'PAID', amount: 2500, currency: 'ALL' });
+      mockPrismaClient.plan.findUnique.mockResolvedValue({ ...mockPlan, name: 'LEGACY_PRO' });
+
+      await service.confirmPayment(tenantId, subscriptionId, 'order-123');
+
+      expect(mockPrismaClient.tenant.update).toHaveBeenCalledWith({
+        where: { id: tenantId },
+        data: { subscription_plan: SubscriptionPlan.FREE },
+      });
     });
 
     it('should handle failed payment and mark payment as FAILED', async () => {
@@ -313,7 +331,7 @@ describe('SubscriptionService', () => {
       });
       expect(mockPrismaClient.tenant.update).toHaveBeenCalledWith({
         where: { id: tenantId },
-        data: { subscription_plan: 'FREE' },
+        data: { subscription_plan: SubscriptionPlan.FREE },
       });
       expect(result).toEqual({ success: true, status: 'CANCELLED' });
     });

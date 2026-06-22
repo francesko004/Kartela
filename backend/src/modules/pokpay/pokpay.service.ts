@@ -30,6 +30,13 @@ interface PokPayConfirmResponse {
   };
 }
 
+interface PokPay3dsResponse {
+  statusCode: number;
+  data?: {
+    payerAuthentication?: unknown;
+  };
+}
+
 @Injectable()
 export class PokpayService {
   private readonly logger = new Logger(PokpayService.name);
@@ -182,7 +189,7 @@ export class PokpayService {
     return data.data;
   }
 
-  async setupTokenized3ds(cardId: string, orderId: string): Promise<any> {
+  async setupTokenized3ds(cardId: string, orderId: string): Promise<unknown> {
     const accessToken = await this.getAccessToken();
 
     const res = await fetch(`${this.baseUrl}/credit-debit-cards/${cardId}/setup-tokenized-3ds`, {
@@ -202,7 +209,7 @@ export class PokpayService {
       throw new Error(`PokPay 3DS setup failed: ${res.status}`);
     }
 
-    const data = (await res.json()) as any;
+    const data = (await res.json()) as PokPay3dsResponse;
     return data.data?.payerAuthentication;
   }
 }

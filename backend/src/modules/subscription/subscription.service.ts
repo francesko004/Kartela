@@ -2,6 +2,7 @@ import { Injectable, Logger, NotFoundException, BadRequestException } from '@nes
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { PokpayService } from '../pokpay/pokpay.service.js';
 import { CreateSubscriptionDto } from './dto/create-subscription.dto.js';
+import { SubscriptionPlan } from '@prisma/client';
 
 @Injectable()
 export class SubscriptionService {
@@ -11,6 +12,15 @@ export class SubscriptionService {
     private readonly prisma: PrismaService,
     private readonly pokpay: PokpayService,
   ) {}
+
+  private resolveSubscriptionPlan(planName: string): SubscriptionPlan {
+    if (Object.values(SubscriptionPlan).includes(planName as SubscriptionPlan)) {
+      return planName as SubscriptionPlan;
+    }
+
+    this.logger.warn(`Plan ${planName} is not a valid tenant subscription plan; defaulting tenant to FREE`);
+    return SubscriptionPlan.FREE;
+  }
 
   async findAllPlans() {
     return this.prisma.runWithoutRls((tx) =>
@@ -216,7 +226,7 @@ export class SubscriptionService {
         if (plan) {
           await this.prisma.client.tenant.update({
             where: { id: tenantId },
-            data: { subscription_plan: plan.name as any },
+            data: { subscription_plan: this.resolveSubscriptionPlan(plan.name) },
           });
         }
 
@@ -278,7 +288,7 @@ export class SubscriptionService {
       if (sub && sub.plan) {
         await this.prisma.client.tenant.update({
           where: { id: sub.tenant_id },
-          data: { subscription_plan: sub.plan.name as any },
+          data: { subscription_plan: this.resolveSubscriptionPlan(sub.plan.name) },
         });
       }
     } else if (status === 'FAILED') {
@@ -307,7 +317,7 @@ export class SubscriptionService {
 
     await this.prisma.client.tenant.update({
       where: { id: tenantId },
-      data: { subscription_plan: 'FREE' as any },
+      data: { subscription_plan: SubscriptionPlan.FREE },
     });
 
     return { success: true, status: 'CANCELLED' };

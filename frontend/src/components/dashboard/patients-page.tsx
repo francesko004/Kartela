@@ -53,7 +53,7 @@ export default function PatientsPage() {
  });
  setPatients(res.data?.data || res.data || []);
  } catch (err: any) {
- setError(err.response?.data?.message || 'Failed to fetch patients');
+ setError(err.response?.data?.message || t('patients.failed_fetch'));
  } finally {
  setLoading(false);
  }
@@ -111,7 +111,7 @@ export default function PatientsPage() {
       setDeleteConfirm(null);
       fetchPatients();
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to delete patient');
+      setError(err.response?.data?.message || t('patients.failed_delete'));
     }
   };
 
@@ -153,7 +153,7 @@ export default function PatientsPage() {
       setSubmitError(
         err.response?.data?.message ||
         (Array.isArray(err.response?.data?.message) ? err.response.data.message.join(', ') : '') ||
-        'Failed to save patient'
+        t('patients.failed_save')
       );
     } finally {
       setSubmitting(false);
@@ -169,7 +169,7 @@ export default function PatientsPage() {
 
  return (
  <div className="space-y-6">
- <Breadcrumbs items={[{label: 'Patients'}]} />
+ <Breadcrumbs items={[{ label: t('nav.patients') }]} />
  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
  <div>
  <h1 className="text-2xl font-bold text-slate-900 dark:text-white " style={{ fontFamily: 'var(--font-heading)' }}>
@@ -252,14 +252,14 @@ export default function PatientsPage() {
               <button
                 onClick={(e) => { e.stopPropagation(); openEditModal(patient); }}
                 className="p-1.5 rounded-lg hover:bg-sky-50 text-slate-400 hover:text-sky-600 transition-colors"
-                title="Edit patient"
+                title={t('patients.edit_patient')}
               >
                 <Pencil className="w-4 h-4" />
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); setDeleteConfirm(patient.id); }}
                 className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors"
-                title="Delete patient"
+                title={t('patients.delete_patient')}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -273,17 +273,17 @@ export default function PatientsPage() {
  {patients.length > 0 && totalPages > 1 && (
    <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 shadow-sm">
      <p className="text-sm text-slate-500 dark:text-slate-400">
-       Showing {startIdx + 1}-{Math.min(endIdx, patients.length)} of {patients.length}
+       {t('patients.pagination_showing', { start: startIdx + 1, end: Math.min(endIdx, patients.length), total: patients.length })}
      </p>
      <div className="flex gap-2">
        <button disabled={currentPage === 1} onClick={() => setCurrentPage(p => p - 1)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-         Previous
+         {t('common.previous')}
        </button>
        <span className="px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-400">
-         Page {currentPage} of {totalPages}
+         {t('patients.pagination_page', { page: currentPage, total: totalPages })}
        </span>
        <button disabled={currentPage === totalPages} onClick={() => setCurrentPage(p => p + 1)} className="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-         Next
+         {t('common.next')}
        </button>
      </div>
    </div>
@@ -296,7 +296,7 @@ export default function PatientsPage() {
  {/* Modal Header */}
  <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100 sticky top-0 bg-white dark:bg-slate-900 z-10">
           <h2 className="text-lg font-bold text-slate-900 dark:text-white" style={{ fontFamily: 'var(--font-heading)' }}>
-            {editingPatient ? 'Edit Patient' : t('patients.register_title')}
+            {editingPatient ? t('patients.edit_patient') : t('patients.register_title')}
           </h2>
           <button
             onClick={closeModal}
@@ -383,7 +383,7 @@ export default function PatientsPage() {
  name="national_id"
  value={formData.national_id}
  onChange={handleChange}
- placeholder="p.sh. I12345678A"
+ placeholder={t('patients.national_id_placeholder')}
  className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
  />
  </div>
@@ -417,14 +417,14 @@ export default function PatientsPage() {
 
  <div className="space-y-1.5">
  <label className="text-xs font-medium text-slate-500 dark:text-slate-400">
- Email
+ {t('patients.email')}
  </label>
  <input
  type="email"
  name="email"
  value={formData.email}
  onChange={handleChange}
- placeholder="emri@domain.com"
+ placeholder={t('patients.email_placeholder')}
  className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
  />
  </div>
@@ -460,7 +460,7 @@ export default function PatientsPage() {
  name="insurance_provider"
  value={formData.insurance_provider}
  onChange={handleChange}
- placeholder="p.sh. FSDKSH, INSIG"
+ placeholder={t('patients.insurance_provider_placeholder')}
  className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
  />
  </div>
@@ -555,8 +555,8 @@ export default function PatientsPage() {
       {deleteConfirm && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
           <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 w-full max-w-sm shadow-xl">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Delete Patient</h3>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">Are you sure you want to delete this patient? This action cannot be undone.</p>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">{t('patients.delete_patient')}</h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">{t('patients.delete_confirm')}</p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setDeleteConfirm(null)}

@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Beaker,
+  FileDown,
 } from 'lucide-react';
 
 const STATUS_STYLES: Record<string, string> = {
@@ -28,10 +29,10 @@ const STATUS_STYLES: Record<string, string> = {
 
 const STATUS_FLOW = ['ORDERED', 'SAMPLE_COLLECTED', 'PROCESSING', 'COMPLETED'];
 
-const NEXT_STATUS: Record<string, { status: string; label: string }> = {
-  ORDERED: { status: 'SAMPLE_COLLECTED', label: 'Mark Sample Collected' },
-  SAMPLE_COLLECTED: { status: 'PROCESSING', label: 'Start Processing' },
-  PROCESSING: { status: 'COMPLETED', label: 'Mark Completed' },
+const NEXT_STATUS: Record<string, { status: string; labelKey: string }> = {
+  ORDERED: { status: 'SAMPLE_COLLECTED', labelKey: 'labs.next_SAMPLE_COLLECTED' },
+  SAMPLE_COLLECTED: { status: 'PROCESSING', labelKey: 'labs.next_PROCESSING' },
+  PROCESSING: { status: 'COMPLETED', labelKey: 'labs.next_COMPLETED' },
 };
 
 export default function LabOrderDetailPage({
@@ -75,7 +76,7 @@ export default function LabOrderDetailPage({
       const res = await apiClient.get(`/labs/orders/${params.id}`);
       setOrder(res.data?.data || res.data);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load lab order');
+      setError(err.response?.data?.message || t('labs.failed_load'));
     } finally {
       setLoading(false);
     }
@@ -163,6 +164,24 @@ export default function LabOrderDetailPage({
     }
   };
 
+  const handleDownloadPdf = async () => {
+    if (!order?.id) return;
+
+    try {
+      const response = await apiClient.get(`/labs/orders/${order.id}/pdf`, { responseType: 'blob' });
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `lab-${order.id.slice(0, 8)}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || t('labs.pdf_failed', 'Failed to download lab PDF'));
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
@@ -178,10 +197,10 @@ export default function LabOrderDetailPage({
           href="/dashboard/labs"
           className="flex items-center gap-1 text-sm text-slate-500 hover:text-slate-900 transition"
         >
-          <ArrowLeft className="h-4 w-4" /> Back
+          <ArrowLeft className="h-4 w-4" /> {t('common.back')}
         </Link>
         <div className="bg-red-50 border border-red-500 text-red-600 p-4 rounded-xl text-sm font-medium">
-          {error || 'Lab order not found'}
+          {error || t('labs.not_found')}
         </div>
       </div>
     );
@@ -191,7 +210,7 @@ export default function LabOrderDetailPage({
   const isPending = (r: any) => r.value === 'PENDING';
   const nextStep = NEXT_STATUS[order.status];
 
-    <Breadcrumbs items={[{label: "Labs", href: "/dashboard/labs"}, {label: "Lab Detail"}]} />
+    <Breadcrumbs items={[{ label: t('labs.title'), href: '/dashboard/labs' }, { label: t('labs.detail_breadcrumb') }]} />
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
@@ -206,12 +225,20 @@ export default function LabOrderDetailPage({
             className="text-2xl font-bold text-slate-900"
             style={{ fontFamily: 'var(--font-heading)' }}
           >
-            Lab Order Detail
+            {t('labs.detail_title')}
           </h1>
           <p className="text-xs text-slate-500 font-mono">
             ID: {order.id}
           </p>
         </div>
+        <button
+          type="button"
+          onClick={handleDownloadPdf}
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
+        >
+          <FileDown className="w-4 h-4" />
+          PDF
+        </button>
         {order.status && (
           <span
             className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${STATUS_STYLES[order.status] || STATUS_STYLES.ORDERED}`}
@@ -229,24 +256,24 @@ export default function LabOrderDetailPage({
                 <FlaskConical className="h-5 w-5 text-sky-600" />
               </div>
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
-                Order Information
+                {t('labs.order_information')}
               </h2>
             </div>
             <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
               <span className="text-slate-500">
-                Patient:{' '}
+                {t('labs.patient')}:{' '}
                 <strong className="text-slate-900">
                   {order.patient?.full_name || '-'}
                 </strong>
               </span>
               <span className="text-slate-500">
-                Doctor:{' '}
+                {t('labs.doctor')}:{' '}
                 <strong className="text-slate-900">
                   Dr. {order.ordered_by?.first_name} {order.ordered_by?.last_name}
                 </strong>
               </span>
               <span className="text-slate-500">
-                Date:{' '}
+                {t('labs.date')}:{' '}
                 <strong className="text-slate-900">
                   {order.created_at
                     ? new Date(order.created_at).toLocaleDateString(
@@ -258,7 +285,7 @@ export default function LabOrderDetailPage({
               </span>
               {order.notes && (
                 <span className="text-slate-500">
-                  Notes: <strong className="text-slate-900">{order.notes}</strong>
+                  {t('labs.notes_label')}: <strong className="text-slate-900">{order.notes}</strong>
                 </span>
               )}
             </div>
@@ -268,14 +295,14 @@ export default function LabOrderDetailPage({
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
                 <Beaker className="w-4 h-4 text-sky-500" />
-                Lab Results ({results.length})
+                {t('labs.lab_results')} ({results.length})
               </h2>
               <button
                 onClick={() => setShowAddResult(!showAddResult)}
                 className="flex items-center gap-1.5 text-xs font-semibold text-sky-600 hover:text-sky-500 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Add Result
+                {t('labs.add_result')}
               </button>
             </div>
 
@@ -284,7 +311,7 @@ export default function LabOrderDetailPage({
                 <form onSubmit={handleAddResult} className="space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs font-semibold text-slate-500">Test Name *</label>
+                      <label className="text-xs font-semibold text-slate-500">{t('labs.test_name_required')}</label>
                       <input
                         type="text"
                         required
@@ -292,12 +319,12 @@ export default function LabOrderDetailPage({
                         onChange={(e) =>
                           setNewResult({ ...newResult, test_name: e.target.value })
                         }
-                        placeholder="e.g. Blood Glucose"
+                        placeholder={t('labs.test_name_placeholder')}
                         className="mt-1 w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-slate-500">Value *</label>
+                      <label className="text-xs font-semibold text-slate-500">{t('labs.value_required_label')}</label>
                       <input
                         type="text"
                         required
@@ -305,25 +332,25 @@ export default function LabOrderDetailPage({
                         onChange={(e) =>
                           setNewResult({ ...newResult, value: e.target.value })
                         }
-                        placeholder="e.g. 95"
+                        placeholder={t('labs.value_placeholder')}
                         className="mt-1 w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
                       />
                     </div>
                     <div>
-                      <label className="text-xs font-semibold text-slate-500">Unit</label>
+                      <label className="text-xs font-semibold text-slate-500">{t('labs.unit')}</label>
                       <input
                         type="text"
                         value={newResult.unit}
                         onChange={(e) =>
                           setNewResult({ ...newResult, unit: e.target.value })
                         }
-                        placeholder="e.g. mg/dL"
+                        placeholder={t('labs.unit_placeholder')}
                         className="mt-1 w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
                       />
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-slate-500">
-                        Reference Range
+                        {t('labs.reference_range')}
                       </label>
                       <input
                         type="text"
@@ -331,7 +358,7 @@ export default function LabOrderDetailPage({
                         onChange={(e) =>
                           setNewResult({ ...newResult, reference_range: e.target.value })
                         }
-                        placeholder="e.g. 70-100"
+                        placeholder={t('labs.reference_range_placeholder')}
                         className="mt-1 w-full rounded-xl bg-white border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
                       />
                     </div>
@@ -347,7 +374,7 @@ export default function LabOrderDetailPage({
                       className="h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                     />
                     <label htmlFor="new-abnormal" className="text-xs font-semibold text-slate-500">
-                      Mark as Abnormal
+                      {t('labs.mark_abnormal')}
                     </label>
                   </div>
                   <div className="flex items-center gap-2 pt-1">
@@ -357,14 +384,14 @@ export default function LabOrderDetailPage({
                       className="flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white text-xs font-semibold disabled:opacity-50 transition-all shadow-md"
                     >
                       {submittingResult && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                      Save Result
+                      {t('labs.save_result')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowAddResult(false)}
                       className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                   </div>
                 </form>
@@ -373,18 +400,18 @@ export default function LabOrderDetailPage({
 
             {results.length === 0 ? (
               <div className="px-6 py-12 text-center text-sm text-slate-400">
-                No results entered yet. Click &quot;Add Result&quot; to begin.
+                {t('labs.no_results')}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-slate-50 text-left text-[10px] uppercase tracking-wider text-slate-500">
                     <tr>
-                      <th className="px-5 py-3">Test Name</th>
-                      <th className="px-5 py-3">Value</th>
-                      <th className="px-5 py-3">Unit</th>
-                      <th className="px-5 py-3">Reference Range</th>
-                      <th className="px-5 py-3">Status</th>
+                      <th className="px-5 py-3">{t('labs.test_name')}</th>
+                      <th className="px-5 py-3">{t('labs.value')}</th>
+                      <th className="px-5 py-3">{t('labs.unit')}</th>
+                      <th className="px-5 py-3">{t('labs.reference_range')}</th>
+                      <th className="px-5 py-3">{t('labs.status')}</th>
                       <th className="px-5 py-3 w-10" />
                     </tr>
                   </thead>
@@ -479,22 +506,22 @@ export default function LabOrderDetailPage({
                                   className="h-3.5 w-3.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
                                 />
                                 <span className="text-[10px] font-semibold text-slate-500">
-                                  Abnormal
+                                  {t('labs.abnormal')}
                                 </span>
                               </label>
                             ) : pending ? (
                               <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500">
-                                Pending
+                                {t('labs.pending')}
                               </span>
                             ) : abnormal ? (
                               <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-[10px] font-semibold text-red-600">
                                 <AlertTriangle className="w-3 h-3" />
-                                Abnormal
+                                {t('labs.abnormal')}
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-semibold text-emerald-600">
                                 <CheckCircle2 className="w-3 h-3" />
-                                Normal
+                                {t('labs.normal')}
                               </span>
                             )}
                           </td>
@@ -516,14 +543,14 @@ export default function LabOrderDetailPage({
                                   onClick={() => setEditingResultId(null)}
                                   className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors text-xs"
                                 >
-                                  Cancel
+                                  {t('common.cancel')}
                                 </button>
                               </div>
                             ) : (
                               <button
                                 onClick={() => handleStartEdit(result)}
                                 className="p-1.5 rounded-lg hover:bg-sky-50 text-slate-400 hover:text-sky-600 transition-colors"
-                                title="Edit result"
+                                title={t('labs.edit_result')}
                               >
                                 <svg
                                   className="w-3.5 h-3.5"
@@ -554,7 +581,7 @@ export default function LabOrderDetailPage({
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-slate-200/60 p-6 shadow-sm">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
-              Status Progress
+              {t('labs.status_progress')}
             </h2>
             <div className="space-y-1">
               {STATUS_FLOW.map((step, idx) => {
@@ -594,7 +621,7 @@ export default function LabOrderDetailPage({
                       {t(`status.${step}`)}
                     </span>
                     {isCurrent && (
-                      <span className="text-[10px] text-sky-500 font-medium">(current)</span>
+                      <span className="text-[10px] text-sky-500 font-medium">({t('labs.current')})</span>
                     )}
                   </div>
                 );
@@ -613,7 +640,7 @@ export default function LabOrderDetailPage({
                   ) : (
                     <ChevronRight className="w-3.5 h-3.5" />
                   )}
-                  {nextStep.label}
+                  {t(nextStep.labelKey)}
                 </button>
               </div>
             )}
@@ -621,27 +648,27 @@ export default function LabOrderDetailPage({
 
           <div className="bg-white rounded-2xl border border-slate-200/60 p-6 shadow-sm">
             <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">
-              Quick Stats
+              {t('labs.quick_stats')}
             </h2>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-500">Total Tests</span>
+                <span className="text-xs text-slate-500">{t('labs.total_tests')}</span>
                 <span className="text-sm font-bold text-slate-900">{results.length}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-500">Completed</span>
+                <span className="text-xs text-slate-500">{t('labs.completed')}</span>
                 <span className="text-sm font-bold text-emerald-600">
                   {results.filter((r: any) => !isPending(r)).length}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-500">Pending</span>
+                <span className="text-xs text-slate-500">{t('labs.pending')}</span>
                 <span className="text-sm font-bold text-amber-600">
                   {results.filter((r: any) => isPending(r)).length}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-xs text-slate-500">Abnormal</span>
+                <span className="text-xs text-slate-500">{t('labs.abnormal')}</span>
                 <span className="text-sm font-bold text-red-600">
                   {results.filter((r: any) => r.is_abnormal && !isPending(r)).length}
                 </span>

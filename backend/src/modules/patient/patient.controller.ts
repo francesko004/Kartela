@@ -1,5 +1,7 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseInterceptors, NotFoundException, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseInterceptors, NotFoundException, ParseUUIDPipe, Res } from '@nestjs/common';
+import { Response } from 'express';
 import { PatientService } from './patient.service.js';
+import { PatientPdfService } from './patient-pdf.service.js';
 import { GdprService } from './gdpr.service.js';
 import { CreatePatientDto } from './dto/create-patient.dto.js';
 import { CreateVitalSignDto } from './dto/vital-signs.dto.js';
@@ -16,6 +18,7 @@ import { UserRole } from '@prisma/client';
 export class PatientController {
   constructor(
     private readonly patientService: PatientService,
+    private readonly patientPdfService: PatientPdfService,
     private readonly gdprService: GdprService,
   ) {}
 
@@ -46,6 +49,22 @@ export class PatientController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     return this.patientService.timeline(user.tenant_id, id, user);
+  }
+
+  @Get(':id/summary.pdf')
+  @Roles(UserRole.CLINIC_OWNER, UserRole.DOCTOR, UserRole.NURSE, UserRole.RECEPTIONIST, UserRole.PATIENT)
+  async downloadClinicalSummaryPdf(
+    @CurrentUser() user: any,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Res() res: Response,
+  ) {
+    const pdfBuffer = await this.patientPdfService.generateClinicalSummaryPdf(user.tenant_id, id, user);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="kartela-${id.slice(0, 8)}.pdf"`,
+      'Content-Length': pdfBuffer.length,
+    });
+    res.end(pdfBuffer);
   }
 
   @Get(':id')

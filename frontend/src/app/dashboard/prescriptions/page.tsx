@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/api-client';
 import { unwrapList, isUuid } from '@/lib/api-helpers';
 import { toast } from '@/store/use-toast-store';
-import { AlertCircle, Loader2, Pill, ShieldCheck, Plus, X, Trash2, RotateCcw } from 'lucide-react';
+import { AlertCircle, Loader2, Pill, ShieldCheck, Plus, X, Trash2, RotateCcw, FileDown } from 'lucide-react';
 import Breadcrumbs from '@/components/ui/breadcrumbs';
 
 export default function PrescriptionsPage() {
@@ -86,6 +86,22 @@ export default function PrescriptionsPage() {
     setRepeatSource(null);
     setSelectedPatient('');
     setItems([{ medication_name: '', dosage: '', frequency: '', duration_days: '', instructions: '' }]);
+  };
+
+  const handleDownloadPdf = async (rx: any) => {
+    try {
+      const response = await apiClient.get(`/prescriptions/${rx.id}/pdf`, { responseType: 'blob' });
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `recete-${rx.id.slice(0, 8)}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || t('prescriptions.pdf_failed', 'Failed to download prescription PDF'));
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -205,6 +221,15 @@ export default function PrescriptionsPage() {
  </span>
  </td>
  <td className="px-5 py-4 text-right">
+ <div className="flex items-center justify-end gap-2">
+ <button
+ type="button"
+ onClick={() => handleDownloadPdf(rx)}
+ className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
+ >
+ <FileDown className="h-3.5 w-3.5" />
+ PDF
+ </button>
  <button
  type="button"
  onClick={() => openRepeatPrescription(rx)}
@@ -213,6 +238,7 @@ export default function PrescriptionsPage() {
  <RotateCcw className="h-3.5 w-3.5" />
  {t('prescriptions.repeat')}
  </button>
+ </div>
  </td>
  </tr>
  ))}

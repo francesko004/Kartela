@@ -58,16 +58,6 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // Redirect authenticated users from landing page to dashboard
-  if (pathname === '/') {
-    const accessToken = request.cookies.get('accessToken')?.value;
-    const refreshToken = request.cookies.get('refreshToken')?.value;
-
-    if (accessToken || refreshToken) {
-      return NextResponse.redirect(new URL('/dashboard', request.url));
-    }
-  }
-
   return NextResponse.next();
 }
 

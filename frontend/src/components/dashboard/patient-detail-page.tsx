@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useRouter } from 'next/navigation';
 import apiClient from '@/lib/api-client';
 import { VitalsTrendChart } from '@/components/dashboard/vitals-trend-chart';
-import { Heart, Thermometer, Activity, FileText, ArrowLeft, Plus, Loader2, AlertTriangle, Upload, Trash2, Download, File, Calendar, Pill, Receipt, Clock, Edit3, ShieldAlert, Stethoscope, History } from 'lucide-react';
+import { Heart, Thermometer, Activity, FileText, ArrowLeft, Plus, Loader2, AlertTriangle, Upload, Trash2, Download, File, Calendar, Pill, Receipt, Clock, Edit3, ShieldAlert, Stethoscope, History, FileDown } from 'lucide-react';
 import Breadcrumbs from '@/components/ui/breadcrumbs';
 import Modal from '@/components/ui/modal';
 import { toast } from '@/store/use-toast-store';
@@ -40,7 +40,7 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  setPatient(patientRes.data?.data || patientRes.data);
  setTimeline(timelineRes.data?.data || timelineRes.data || []);
  } catch (err: any) {
- setError(err.response?.data?.message || 'Failed to fetch patient details');
+ setError(err.response?.data?.message || t('patient_file.fetch_failed'));
  } finally {
  setLoading(false);
  }
@@ -61,7 +61,7 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  if (error || !patient) {
  return (
  <div className="bg-red-50 border border-red-500 text-red-600 p-4 rounded-xl text-sm font-medium">
- {error || 'Patient not found'}
+ {error || t('patient_file.not_found')}
  </div>
  );
  }
@@ -80,9 +80,41 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  const medicalInfo = patient.medical_info || {};
  const activeMedicationCount = medicalInfo.medications?.length || patient.prescriptions?.filter((p: any) => !p.is_cancelled).length || 0;
 
+ const handleDownloadPatientSummaryPdf = async () => {
+ try {
+ const response = await apiClient.get(`/patients/${params.id}/summary.pdf`, { responseType: 'blob' });
+ const url = URL.createObjectURL(response.data);
+ const link = document.createElement('a');
+ link.href = url;
+ link.download = `kartela-${params.id.slice(0, 8)}.pdf`;
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ URL.revokeObjectURL(url);
+ } catch (err: any) {
+ toast.error(err.response?.data?.message || t('patient_file.summary_pdf_failed', 'Failed to download patient summary PDF'));
+ }
+ };
+
+ const handleDownloadSoapPdf = async (note: any) => {
+ try {
+ const response = await apiClient.get(`/emr/soap/${note.id}/pdf`, { responseType: 'blob' });
+ const url = URL.createObjectURL(response.data);
+ const link = document.createElement('a');
+ link.href = url;
+ link.download = `soap-${note.id.slice(0, 8)}.pdf`;
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+ URL.revokeObjectURL(url);
+ } catch (err: any) {
+ toast.error(err.response?.data?.message || t('patient_file.soap_pdf_failed', 'Failed to download SOAP PDF'));
+ }
+ };
+
  return (
  <div className="space-y-6">
- <Breadcrumbs items={[{label: 'Patients', href: '/dashboard/patients'}, {label: 'Patient Detail'}]} />
+ <Breadcrumbs items={[{ label: t('patient_file.patients'), href: '/dashboard/patients' }, { label: t('patient_file.patient_detail') }]} />
  {/* Back button & header */}
  <div className="flex items-center gap-3">
  <button onClick={() => router.back()} className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
@@ -92,8 +124,16 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  <h1 className="text-2xl font-bold text-slate-900 dark:text-white " style={{ fontFamily: 'var(--font-heading)' }}>
  {patient.full_name}
  </h1>
- <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">ID: {patient.national_id || '-'}</p>
+ <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">{t('patient_file.id')}: {patient.national_id || '-'}</p>
  </div>
+ <button
+  type="button"
+  onClick={handleDownloadPatientSummaryPdf}
+  className="ml-auto inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
+ >
+  <FileDown className="h-4 w-4" />
+  PDF
+ </button>
  </div>
 
  {/* Patient info banner */}
@@ -137,33 +177,33 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  {/* Quick vitals cards */}
  <div className="space-y-3">
  {[
- { 
- icon: Heart, 
- label: t('patients.blood_pressure'), 
- value: latestVitals ? `${latestVitals.systolic_bp}/${latestVitals.diastolic_bp} mmHg` : '-', 
- color: (latestVitals?.systolic_bp > 140 || latestVitals?.systolic_bp < 90) ? 'text-red-500' : 'text-slate-500 dark:text-slate-400', 
- bg: (latestVitals?.systolic_bp > 140 || latestVitals?.systolic_bp < 90) ? 'bg-red-50' : 'bg-slate-100 dark:bg-slate-800 ' 
+ {
+ icon: Heart,
+ label: t('patients.blood_pressure'),
+ value: latestVitals ? `${latestVitals.systolic_bp}/${latestVitals.diastolic_bp} mmHg` : '-',
+ color: (latestVitals?.systolic_bp > 140 || latestVitals?.systolic_bp < 90) ? 'text-red-500' : 'text-slate-500 dark:text-slate-400',
+ bg: (latestVitals?.systolic_bp > 140 || latestVitals?.systolic_bp < 90) ? 'bg-red-50' : 'bg-slate-100 dark:bg-slate-800 '
  },
- { 
- icon: Activity, 
- label: t('patients.heart_rate'), 
- value: latestVitals?.heart_rate ? `${latestVitals.heart_rate} bpm` : '-', 
- color: (latestVitals?.heart_rate > 100 || latestVitals?.heart_rate < 60) ? 'text-red-500' : 'text-sky-500', 
- bg: (latestVitals?.heart_rate > 100 || latestVitals?.heart_rate < 60) ? 'bg-red-50' : 'bg-sky-500' 
+ {
+ icon: Activity,
+ label: t('patients.heart_rate'),
+ value: latestVitals?.heart_rate ? `${latestVitals.heart_rate} bpm` : '-',
+ color: (latestVitals?.heart_rate > 100 || latestVitals?.heart_rate < 60) ? 'text-red-500' : 'text-sky-500',
+ bg: (latestVitals?.heart_rate > 100 || latestVitals?.heart_rate < 60) ? 'bg-red-50' : 'bg-sky-500'
  },
- { 
- icon: Thermometer, 
- label: t('patients.temperature'), 
- value: latestVitals?.body_temp_c ? `${latestVitals.body_temp_c}°C` : '-', 
- color: (latestVitals?.body_temp_c > 38) ? 'text-red-500' : 'text-amber-500', 
- bg: (latestVitals?.body_temp_c > 38) ? 'bg-red-50' : 'bg-amber-500' 
+ {
+ icon: Thermometer,
+ label: t('patients.temperature'),
+ value: latestVitals?.body_temp_c ? `${latestVitals.body_temp_c}°C` : '-',
+ color: (latestVitals?.body_temp_c > 38) ? 'text-red-500' : 'text-amber-500',
+ bg: (latestVitals?.body_temp_c > 38) ? 'bg-red-50' : 'bg-amber-500'
  },
- { 
- icon: Activity, 
- label: 'SpO2', 
- value: latestVitals?.oxygen_saturation ? `${latestVitals.oxygen_saturation}%` : '-', 
- color: 'text-emerald-500', 
- bg: 'bg-emerald-500' 
+ {
+ icon: Activity,
+ label: t('patient_file.spo2'),
+ value: latestVitals?.oxygen_saturation ? `${latestVitals.oxygen_saturation}%` : '-',
+ color: 'text-emerald-500',
+ bg: 'bg-emerald-500'
  },
  ].map((item, i) => {
  const Icon = item.icon;
@@ -188,12 +228,12 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  </div>
  </div>
 
- {/* SOAP Notes history */}
+ {/* {t('patient_file.soap_notes')} history */}
  <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
  <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
  <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
  <FileText className="w-4 h-4 text-sky-500" />
- SOAP Notes
+ {t('patient_file.soap_notes')}
  </h2>
  <button
  onClick={() => router.push(`/dashboard/patients/${params.id}/soap`)}
@@ -207,13 +247,24 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
  {patient.soap_notes && patient.soap_notes.length > 0 ? (
  patient.soap_notes.map((note: any) => (
  <div key={note.id} className="px-6 py-4 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer" onClick={() => router.push(`/dashboard/patients/${params.id}/soap`)}>
- <div className="flex items-center justify-between">
+ <div className="flex items-center justify-between gap-3">
  <div>
- <p className="text-sm font-medium text-slate-900 dark:text-white ">{note.assessment || 'No assessment recorded'}</p>
+ <p className="text-sm font-medium text-slate-900 dark:text-white ">{note.assessment || t('patient_file.no_assessment_recorded')}</p>
  <p className="text-xs text-slate-400 mt-1">
  {note.doctor ? `Dr. ${note.doctor.first_name} ${note.doctor.last_name}` : t('patients.unknown_doctor')} &middot; {note.created_at ? new Date(note.created_at).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US') : ''}
  </p>
  </div>
+ <button
+  type="button"
+  onClick={(event) => {
+  event.stopPropagation();
+  handleDownloadSoapPdf(note);
+  }}
+  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors"
+ >
+  <FileDown className="h-3.5 w-3.5" />
+  PDF
+ </button>
  </div>
  </div>
  ))
@@ -237,6 +288,7 @@ export default function PatientDetailPage({ params: paramsPromise }: { params: P
 const splitList = (value: string) => value.split('\n').map((item) => item.trim()).filter(Boolean);
 
 function MedicalSummary({ patientId, medicalInfo, activeMedicationCount, onSaved }: { patientId: string; medicalInfo: any; activeMedicationCount: number; onSaved: () => Promise<void> }) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -272,32 +324,32 @@ function MedicalSummary({ patientId, medicalInfo, activeMedicationCount, onSaved
         family_history: form.family_history.trim(),
       });
       await onSaved();
-      toast.success('Medical summary updated');
+      toast.success(t('patient_file.summary_updated'));
       setIsOpen(false);
     } catch (err: any) {
-      toast.error(err.response?.data?.message || 'Failed to update medical summary');
+      toast.error(err.response?.data?.message || t('patient_file.summary_update_failed'));
     } finally {
       setSaving(false);
     }
   };
 
   const summaryCards = [
-    { icon: ShieldAlert, label: 'Allergies', value: (medicalInfo.allergies || []).join(', ') || 'None recorded', tone: 'text-red-600', bg: 'bg-red-50 dark:bg-red-950/40' },
-    { icon: Stethoscope, label: 'Chronic conditions', value: (medicalInfo.chronic_diseases || []).join(', ') || 'None recorded', tone: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-950/40' },
-    { icon: Pill, label: 'Current medications', value: (medicalInfo.medications || []).join(', ') || `${activeMedicationCount} active prescriptions`, tone: 'text-violet-600', bg: 'bg-violet-50 dark:bg-violet-950/40' },
-    { icon: History, label: 'Family history', value: medicalInfo.family_history || 'Not recorded', tone: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-950/40' },
+    { icon: ShieldAlert, label: t('patient_file.allergies'), value: (medicalInfo.allergies || []).join(', ') || t('patient_file.none_recorded'), tone: 'text-red-600', bg: 'bg-red-50 dark:bg-red-950/40' },
+    { icon: Stethoscope, label: t('patient_file.chronic_conditions'), value: (medicalInfo.chronic_diseases || []).join(', ') || t('patient_file.none_recorded'), tone: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-950/40' },
+    { icon: Pill, label: t('patient_file.current_medications'), value: (medicalInfo.medications || []).join(', ') || t('patient_file.active_prescriptions', { count: activeMedicationCount }), tone: 'text-violet-600', bg: 'bg-violet-50 dark:bg-violet-950/40' },
+    { icon: History, label: t('patient_file.family_history'), value: medicalInfo.family_history || t('patient_file.not_recorded'), tone: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-950/40' },
   ];
 
   return (
     <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 p-5 shadow-sm">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-4">
         <div>
-          <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Medical Summary</h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Critical clinical context shown before visits and prescribing.</p>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">{t('patient_file.medical_summary')}</h2>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('patient_file.medical_summary_desc')}</p>
         </div>
         <button onClick={openEditor} className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-50 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-100 dark:bg-sky-950/40 dark:text-sky-300 dark:hover:bg-sky-900/60 transition-colors">
           <Edit3 className="h-4 w-4" />
-          Edit summary
+          {t('patient_file.edit_summary')}
         </button>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -314,15 +366,15 @@ function MedicalSummary({ patientId, medicalInfo, activeMedicationCount, onSaved
           );
         })}
       </div>
-      <Modal isOpen={isOpen} onClose={() => !saving && setIsOpen(false)} title="Edit Medical Summary" maxWidth="max-w-3xl">
+      <Modal isOpen={isOpen} onClose={() => !saving && setIsOpen(false)} title={t('patient_file.edit_medical_summary')} maxWidth="max-w-3xl">
         <div className="p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {[
-              ['allergies', 'Allergies', 'One allergy per line'],
-              ['chronic_diseases', 'Chronic conditions', 'One condition per line'],
-              ['medications', 'Current medications', 'One medication per line'],
-              ['surgeries', 'Surgeries', 'One surgery per line'],
-              ['vaccinations', 'Vaccinations', 'One vaccination per line'],
+              ['allergies', t('patient_file.allergies'), t('patient_file.allergy_placeholder')],
+              ['chronic_diseases', t('patient_file.chronic_conditions'), t('patient_file.condition_placeholder')],
+              ['medications', t('patient_file.current_medications'), t('patient_file.medication_placeholder')],
+              ['surgeries', t('patient_file.surgeries'), t('patient_file.surgery_placeholder')],
+              ['vaccinations', t('patient_file.vaccinations'), t('patient_file.vaccination_placeholder')],
             ].map(([key, label, placeholder]) => (
               <label key={key} className="block">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</span>
@@ -330,15 +382,15 @@ function MedicalSummary({ patientId, medicalInfo, activeMedicationCount, onSaved
               </label>
             ))}
             <label className="block md:col-span-2">
-              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Family history</span>
-              <textarea value={form.family_history} onChange={(e) => setForm((prev) => ({ ...prev, family_history: e.target.value }))} placeholder="Relevant family history" rows={3} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('patient_file.family_history')}</span>
+              <textarea value={form.family_history} onChange={(e) => setForm((prev) => ({ ...prev, family_history: e.target.value }))} placeholder={t('patient_file.family_history_placeholder')} rows={3} className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:border-slate-700 dark:bg-slate-950 dark:text-white" />
             </label>
           </div>
           <div className="flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 pt-4">
-            <button onClick={() => setIsOpen(false)} disabled={saving} className="min-h-11 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Cancel</button>
+            <button onClick={() => setIsOpen(false)} disabled={saving} className="min-h-11 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">{t('common.cancel')}</button>
             <button onClick={saveMedicalInfo} disabled={saving} className="min-h-11 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-500 disabled:opacity-60 inline-flex items-center gap-2">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              Save summary
+              {t('patient_file.save_summary')}
             </button>
           </div>
         </div>
@@ -348,6 +400,7 @@ function MedicalSummary({ patientId, medicalInfo, activeMedicationCount, onSaved
 }
 
 function PatientTimeline({ timeline, lang }: { timeline: any[]; lang: string }) {
+  const { t } = useTranslation();
   const formatDate = (value: string) => new Date(value).toLocaleString(lang === 'sq' ? 'sq-AL' : 'en-US', {
     month: 'short',
     day: 'numeric',
@@ -356,11 +409,11 @@ function PatientTimeline({ timeline, lang }: { timeline: any[]; lang: string }) 
   });
 
   const typeConfig: Record<string, { icon: any; label: string; color: string; bg: string }> = {
-    appointment: { icon: Calendar, label: 'Appointment', color: 'text-sky-600', bg: 'bg-sky-50 dark:bg-sky-950/40' },
-    soap_note: { icon: FileText, label: 'Clinical note', color: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-950/40' },
-    prescription: { icon: Pill, label: 'Prescription', color: 'text-violet-600', bg: 'bg-violet-50 dark:bg-violet-950/40' },
-    invoice: { icon: Receipt, label: 'Invoice', color: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-950/40' },
-    document: { icon: File, label: 'Document', color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-950/40' },
+    appointment: { icon: Calendar, label: t('patient_file.timeline_appointment'), color: 'text-sky-600', bg: 'bg-sky-50 dark:bg-sky-950/40' },
+    soap_note: { icon: FileText, label: t('patient_file.timeline_clinical_note'), color: 'text-indigo-600', bg: 'bg-indigo-50 dark:bg-indigo-950/40' },
+    prescription: { icon: Pill, label: t('patient_file.timeline_prescription'), color: 'text-violet-600', bg: 'bg-violet-50 dark:bg-violet-950/40' },
+    invoice: { icon: Receipt, label: t('patient_file.timeline_invoice'), color: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-950/40' },
+    document: { icon: File, label: t('patient_file.timeline_document'), color: 'text-amber-600', bg: 'bg-amber-50 dark:bg-amber-950/40' },
   };
 
   return (
@@ -369,18 +422,18 @@ function PatientTimeline({ timeline, lang }: { timeline: any[]; lang: string }) 
         <div>
           <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
             <Clock className="w-4 h-4 text-sky-500" />
-            Patient Timeline
+            {t('patient_file.patient_timeline')}
           </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Visits, prescriptions, invoices, documents, and appointments in one clinical view.</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('patient_file.timeline_desc')}</p>
         </div>
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{timeline.length} events</span>
+        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t('patient_file.events_count', { count: timeline.length })}</span>
       </div>
 
       {timeline.length === 0 ? (
         <div className="px-6 py-10 text-center">
           <Clock className="mx-auto h-8 w-8 text-slate-300 dark:text-slate-600" />
-          <p className="mt-3 text-sm font-medium text-slate-900 dark:text-white">No timeline events yet</p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Clinical activity will appear here as the patient receives care.</p>
+          <p className="mt-3 text-sm font-medium text-slate-900 dark:text-white">{t('patient_file.no_timeline_events')}</p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t('patient_file.timeline_empty_desc')}</p>
         </div>
       ) : (
         <div className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -412,6 +465,7 @@ function PatientTimeline({ timeline, lang }: { timeline: any[]; lang: string }) 
 }
 
 function DocumentsSection({ patientId, lang }: { patientId: string; lang: string }) {
+  const { t } = useTranslation();
   const [docs, setDocs] = useState<any[]>([]);
   const [uploading, setUploading] = useState(false);
 
@@ -461,15 +515,15 @@ function DocumentsSection({ patientId, lang }: { patientId: string; lang: string
   return (
     <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
       <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-        <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Documents</h3>
+        <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wide">{t('patient_file.documents')}</h3>
         <label className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition ${uploading ? 'bg-slate-100 dark:bg-slate-800 text-slate-400' : 'bg-sky-50 text-sky-600 hover:bg-sky-100'}`}>
           {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-          Upload
+          {t('patient_file.upload')}
           <input type="file" className="hidden" onChange={handleUpload} accept=".jpg,.jpeg,.png,.webp,.pdf" disabled={uploading} />
         </label>
       </div>
       {docs.length === 0 ? (
-        <p className="px-6 py-8 text-center text-xs text-slate-400">No documents uploaded</p>
+        <p className="px-6 py-8 text-center text-xs text-slate-400">{t('patient_file.no_documents')}</p>
       ) : (
         <div className="divide-y divide-slate-50">
           {docs.map((doc: any) => (

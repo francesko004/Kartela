@@ -1,5 +1,7 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseInterceptors, HttpCode, HttpStatus, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseInterceptors, HttpCode, HttpStatus, ParseUUIDPipe, Res } from '@nestjs/common';
+import { Response } from 'express';
 import { LabService } from './lab.service.js';
+import { LabPdfService } from './lab-pdf.service.js';
 import { CreateLabOrderDto } from './dto/create-lab-order.dto.js';
 import { UpdateLabOrderDto } from './dto/update-lab-order.dto.js';
 import { CreateLabResultDto } from './dto/create-lab-result.dto.js';
@@ -15,7 +17,10 @@ import { RequireFeature } from '../../common/decorators/require-feature.decorato
 @UseInterceptors(TenantInterceptor, AuditInterceptor)
 @Controller('labs')
 export class LabController {
-  constructor(private readonly labService: LabService) {}
+  constructor(
+    private readonly labService: LabService,
+    private readonly labPdfService: LabPdfService,
+  ) {}
 
   @Post('orders')
   @Roles(UserRole.DOCTOR, UserRole.CLINIC_OWNER)
@@ -46,6 +51,23 @@ export class LabController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     return this.labService.findOrder(tenantId, id, user);
+  }
+
+  @Get('orders/:id/pdf')
+  @Roles(UserRole.DOCTOR, UserRole.CLINIC_OWNER, UserRole.NURSE, UserRole.LABORATORY_STAFF, UserRole.PATIENT)
+  async downloadOrderPdf(
+    @CurrentUser('tenant_id') tenantId: string,
+    @CurrentUser() user: any,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Res() res: Response,
+  ) {
+    const pdfBuffer = await this.labPdfService.generateLabOrderPdf(tenantId, id, user);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="lab-${id.slice(0, 8)}.pdf"`,
+      'Content-Length': pdfBuffer.length,
+    });
+    res.end(pdfBuffer);
   }
 
   @Patch('orders/:id')

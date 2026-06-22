@@ -1,0 +1,2331 @@
+{
+  "locale_keys": {
+    "sq": 1305,
+    "en": 1305,
+    "missing_sq": [],
+    "missing_en": []
+  },
+  "used_t_calls": 1414,
+  "missing_used_keys_count": 0,
+  "fallback_calls_count": 400,
+  "unused_keys_count": 198,
+  "hardcoded_jsx_count": 127,
+  "hardcoded_attr_count": 28,
+  "backend_user_messages_count": 277,
+  "top_hardcoded_files": [
+    [
+      "frontend/src/app/privacy/page.tsx",
+      38
+    ],
+    [
+      "frontend/src/app/page.tsx",
+      16
+    ],
+    [
+      "frontend/src/app/gdpr/page.tsx",
+      16
+    ],
+    [
+      "frontend/src/app/contact/page.tsx",
+      10
+    ],
+    [
+      "frontend/src/app/about/page.tsx",
+      7
+    ],
+    [
+      "frontend/src/app/dashboard/users/new/page.tsx",
+      7
+    ],
+    [
+      "frontend/src/app/admin/login/page.tsx",
+      4
+    ],
+    [
+      "frontend/src/app/help/page.tsx",
+      3
+    ],
+    [
+      "frontend/src/app/dashboard/settings/page.tsx",
+      3
+    ],
+    [
+      "frontend/src/app/(auth)/verify-email/page.tsx",
+      2
+    ],
+    [
+      "frontend/src/app/(auth)/register/page.tsx",
+      2
+    ],
+    [
+      "frontend/src/components/forms/form-renderer.tsx",
+      1
+    ],
+    [
+      "frontend/src/components/ui/breadcrumbs.tsx",
+      1
+    ],
+    [
+      "frontend/src/components/dashboard/not-found-page.tsx",
+      1
+    ],
+    [
+      "frontend/src/components/dashboard/imaging-page.tsx",
+      1
+    ],
+    [
+      "frontend/src/components/dashboard/error-boundary.tsx",
+      1
+    ],
+    [
+      "frontend/src/components/dashboard/page.tsx",
+      1
+    ],
+    [
+      "frontend/src/components/dashboard/soap-page.tsx",
+      1
+    ],
+    [
+      "frontend/src/components/dashboard/billing-page.tsx",
+      1
+    ],
+    [
+      "frontend/src/components/dashboard/patient-detail-page.tsx",
+      1
+    ]
+  ],
+  "top_attr_files": [
+    [
+      "frontend/src/app/contact/page.tsx",
+      5
+    ],
+    [
+      "frontend/src/components/dashboard/layout.tsx",
+      4
+    ],
+    [
+      "frontend/src/components/dashboard/patient-context-header.tsx",
+      3
+    ],
+    [
+      "frontend/src/app/(auth)/register/page.tsx",
+      3
+    ],
+    [
+      "frontend/src/app/dashboard/patients/new/page.tsx",
+      3
+    ],
+    [
+      "frontend/src/app/blog/page.tsx",
+      2
+    ],
+    [
+      "frontend/src/components/ui/breadcrumbs.tsx",
+      1
+    ],
+    [
+      "frontend/src/app/help/page.tsx",
+      1
+    ],
+    [
+      "frontend/src/app/(auth)/login/page.tsx",
+      1
+    ],
+    [
+      "frontend/src/app/(auth)/forgot-password/page.tsx",
+      1
+    ],
+    [
+      "frontend/src/app/admin/login/page.tsx",
+      1
+    ],
+    [
+      "frontend/src/app/admin/plans/new/page.tsx",
+      1
+    ],
+    [
+      "frontend/src/app/dashboard/settings/page.tsx",
+      1
+    ],
+    [
+      "frontend/src/app/dashboard/labs/page.tsx",
+      1
+    ]
+  ],
+  "top_backend_msg_files": [
+    [
+      "backend/src/modules/auth/auth.service.ts",
+      38
+    ],
+    [
+      "backend/src/modules/admin/admin.service.ts",
+      12
+    ],
+    [
+      "backend/src/modules/telemedicine/telemedicine.service.ts",
+      11
+    ],
+    [
+      "backend/src/modules/admin/dto/create-user-admin.dto.ts",
+      11
+    ],
+    [
+      "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+      10
+    ],
+    [
+      "backend/src/modules/subscription/subscription.service.ts",
+      10
+    ],
+    [
+      "backend/src/main.ts",
+      9
+    ],
+    [
+      "backend/src/modules/auth/dto/register.dto.ts",
+      9
+    ],
+    [
+      "backend/src/modules/user/dto/create-user.dto.ts",
+      9
+    ],
+    [
+      "backend/src/modules/document/document.service.ts",
+      9
+    ],
+    [
+      "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+      8
+    ],
+    [
+      "backend/src/modules/auth/google-auth.service.ts",
+      7
+    ],
+    [
+      "backend/src/modules/sms/sms.service.ts",
+      7
+    ],
+    [
+      "backend/src/modules/billing/billing.service.ts",
+      6
+    ],
+    [
+      "backend/src/modules/webhook/webhook.controller.ts",
+      5
+    ]
+  ],
+  "samples": {
+    "missing_used_keys": [],
+    "fallback_calls": [
+      [
+        "users.delete_user",
+        "Delete User",
+        "frontend/src/components/dashboard/users-page.tsx",
+        86
+      ],
+      [
+        "users.delete_confirm",
+        "Are you sure you want to delete this user?",
+        "frontend/src/components/dashboard/users-page.tsx",
+        87
+      ],
+      [
+        "users.title",
+        "Users",
+        "frontend/src/components/dashboard/users-page.tsx",
+        102
+      ],
+      [
+        "users.title",
+        "Staff Management",
+        "frontend/src/components/dashboard/users-page.tsx",
+        108
+      ],
+      [
+        "users.subtitle",
+        "Manage clinic staff and their roles",
+        "frontend/src/components/dashboard/users-page.tsx",
+        111
+      ],
+      [
+        "common.quick_access",
+        "Quick Access",
+        "frontend/src/components/dashboard/layout.tsx",
+        346
+      ],
+      [
+        "patients.new_patient",
+        "New Patient",
+        "frontend/src/components/dashboard/layout.tsx",
+        359
+      ],
+      [
+        "calendar.new_appointment",
+        "New Appointment",
+        "frontend/src/components/dashboard/layout.tsx",
+        371
+      ],
+      [
+        "common.logout",
+        "Logout",
+        "frontend/src/components/dashboard/layout.tsx",
+        403
+      ],
+      [
+        "common.logout",
+        "Logout",
+        "frontend/src/components/dashboard/layout.tsx",
+        404
+      ],
+      [
+        "common.back",
+        "Back",
+        "frontend/src/components/dashboard/layout.tsx",
+        462
+      ],
+      [
+        "common.toggle_language",
+        "Toggle language",
+        "frontend/src/components/dashboard/layout.tsx",
+        494
+      ],
+      [
+        "imaging.load_error",
+        "Failed to load imaging orders",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        117
+      ],
+      [
+        "imaging.fill_required",
+        "Please fill all required fields",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        154
+      ],
+      [
+        "imaging.create_success",
+        "Imaging order created successfully",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        166
+      ],
+      [
+        "imaging.create_error",
+        "Failed to create imaging order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        178
+      ],
+      [
+        "imaging.delete_success",
+        "Imaging order deleted",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        190
+      ],
+      [
+        "imaging.delete_error",
+        "Failed to delete order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        193
+      ],
+      [
+        "imaging.cancel_success",
+        "Imaging order cancelled",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        200
+      ],
+      [
+        "imaging.cancel_error",
+        "Failed to cancel order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        204
+      ],
+      [
+        "imaging.pacs_required",
+        "PACS Study UID and URL are required",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        212
+      ],
+      [
+        "imaging.complete_success",
+        "Imaging order completed",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        222
+      ],
+      [
+        "imaging.complete_error",
+        "Failed to complete order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        229
+      ],
+      [
+        "imaging.load_error",
+        "Failed to load order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        242
+      ],
+      [
+        "imaging.title",
+        "Imaging / PACS",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        255
+      ],
+      [
+        "imaging.subtitle",
+        "Manage imaging orders and PACS studies",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        258
+      ],
+      [
+        "imaging.new_order",
+        "New Imaging Order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        266
+      ],
+      [
+        "imaging.search_placeholder",
+        "Search by patient name...",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        286
+      ],
+      [
+        "imaging.all_modalities",
+        "All Modalities",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        295
+      ],
+      [
+        "imaging.all_statuses",
+        "All Statuses",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        305
+      ],
+      [
+        "status.ORDERED",
+        "Ordered",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        306
+      ],
+      [
+        "status.SCHEDULED",
+        "Scheduled",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        307
+      ],
+      [
+        "status.IN_PROGRESS",
+        "In Progress",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        308
+      ],
+      [
+        "status.COMPLETED",
+        "Completed",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        309
+      ],
+      [
+        "status.CANCELLED",
+        "Cancelled",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        310
+      ],
+      [
+        "imaging.no_orders",
+        "No imaging orders found",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        321
+      ],
+      [
+        "imaging.patient",
+        "Patient",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        329
+      ],
+      [
+        "imaging.modality",
+        "Modality",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        330
+      ],
+      [
+        "imaging.body_part",
+        "Body Part",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        331
+      ],
+      [
+        "imaging.ordered_by",
+        "Ordered By",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        332
+      ],
+      [
+        "imaging.status",
+        "Status",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        333
+      ],
+      [
+        "imaging.date",
+        "Date",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        334
+      ],
+      [
+        "imaging.view",
+        "View",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        372
+      ],
+      [
+        "imaging.new_order",
+        "New Imaging Order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        420
+      ],
+      [
+        "imaging.patient_label",
+        "Patient",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        437
+      ],
+      [
+        "imaging.search_patient",
+        "Search patient by name or ID...",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        443
+      ],
+      [
+        "imaging.select_patient",
+        "Select a patient",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        452
+      ],
+      [
+        "imaging.modality_label",
+        "Modality",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        464
+      ],
+      [
+        "imaging.select_modality",
+        "Select modality",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        472
+      ],
+      [
+        "imaging.body_part_label",
+        "Body Part",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        482
+      ],
+      [
+        "imaging.body_part_placeholder",
+        "e.g. Chest, Knee, Abdomen",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        489
+      ],
+      [
+        "imaging.notes_label",
+        "Notes",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        497
+      ],
+      [
+        "imaging.notes_placeholder",
+        "Optional clinical notes...",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        503
+      ],
+      [
+        "imaging.create_order",
+        "Create Order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        522
+      ],
+      [
+        "imaging.order_detail",
+        "Imaging Order Detail",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        536
+      ],
+      [
+        "imaging.modality",
+        "Modality",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        570
+      ],
+      [
+        "imaging.body_part",
+        "Body Part",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        576
+      ],
+      [
+        "imaging.ordered_by",
+        "Ordered By",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        580
+      ],
+      [
+        "imaging.order_date",
+        "Order Date",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        586
+      ],
+      [
+        "imaging.notes_label",
+        "Notes",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        617
+      ],
+      [
+        "imaging.view_dicom",
+        "View DICOM",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        633
+      ],
+      [
+        "imaging.complete",
+        "Complete",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        644
+      ],
+      [
+        "imaging.cancel",
+        "Cancel",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        655
+      ],
+      [
+        "imaging.delete",
+        "Delete",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        666
+      ],
+      [
+        "imaging.complete_order",
+        "Complete Imaging Order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        682
+      ],
+      [
+        "imaging.complete_description",
+        "Provide the PACS integration details to mark this order as completed.",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        697
+      ],
+      [
+        "imaging.mark_completed",
+        "Mark as Completed",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        742
+      ],
+      [
+        "imaging.delete_title",
+        "Delete Imaging Order",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        754
+      ],
+      [
+        "imaging.delete_confirm",
+        "Are you sure you want to delete this imaging order? This action cannot be undone.",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        756
+      ],
+      [
+        "imaging.save_success",
+        "Workstation annotations saved successfully",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        829
+      ],
+      [
+        "imaging.save_error",
+        "Failed to save annotations",
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        831
+      ],
+      [
+        "subscription.title",
+        "Subscription",
+        "frontend/src/components/dashboard/subscription-page.tsx",
+        174
+      ],
+      [
+        "subscription.subtitle",
+        "Manage your clinic subscription and billing",
+        "frontend/src/components/dashboard/subscription-page.tsx",
+        177
+      ],
+      [
+        "dashboard.load_error",
+        "Failed to load dashboard data.",
+        "frontend/src/components/dashboard/page.tsx",
+        161
+      ],
+      [
+        "common.loading_statistics",
+        "Loading dashboard statistics...",
+        "frontend/src/components/dashboard/page.tsx",
+        184
+      ],
+      [
+        "dashboard.quick_new_patient",
+        "New Patient",
+        "frontend/src/components/dashboard/page.tsx",
+        195
+      ],
+      [
+        "dashboard.quick_new_appointment",
+        "New Appointment",
+        "frontend/src/components/dashboard/page.tsx",
+        196
+      ],
+      [
+        "dashboard.quick_prescribe",
+        "Prescribe",
+        "frontend/src/components/dashboard/page.tsx",
+        197
+      ],
+      [
+        "dashboard.quick_new_invoice",
+        "New Invoice",
+        "frontend/src/components/dashboard/page.tsx",
+        198
+      ],
+      [
+        "dashboard.quick_new_patient",
+        "New Patient",
+        "frontend/src/components/dashboard/page.tsx",
+        202
+      ],
+      [
+        "dashboard.quick_new_soap",
+        "New SOAP Note",
+        "frontend/src/components/dashboard/page.tsx",
+        203
+      ],
+      [
+        "dashboard.quick_prescribe",
+        "New Prescription",
+        "frontend/src/components/dashboard/page.tsx",
+        204
+      ],
+      [
+        "dashboard.quick_telemedicine",
+        "Telemedicine",
+        "frontend/src/components/dashboard/page.tsx",
+        205
+      ],
+      [
+        "dashboard.quick_record_vitals",
+        "Record Vitals",
+        "frontend/src/components/dashboard/page.tsx",
+        209
+      ],
+      [
+        "dashboard.quick_checkin_patient",
+        "Check-in Patient",
+        "frontend/src/components/dashboard/page.tsx",
+        210
+      ],
+      [
+        "dashboard.quick_appointments",
+        "View Schedule",
+        "frontend/src/components/dashboard/page.tsx",
+        211
+      ],
+      [
+        "dashboard.quick_new_appointment",
+        "New Appointment",
+        "frontend/src/components/dashboard/page.tsx",
+        215
+      ],
+      [
+        "dashboard.quick_register_patient",
+        "Register Patient",
+        "frontend/src/components/dashboard/page.tsx",
+        216
+      ],
+      [
+        "dashboard.quick_billing",
+        "Billing & Payments",
+        "frontend/src/components/dashboard/page.tsx",
+        217
+      ],
+      [
+        "dashboard.quick_pending_labs",
+        "Pending Labs",
+        "frontend/src/components/dashboard/page.tsx",
+        221
+      ],
+      [
+        "dashboard.quick_update_results",
+        "Update Lab Results",
+        "frontend/src/components/dashboard/page.tsx",
+        222
+      ],
+      [
+        "dashboard.quick_create_invoice",
+        "Create Invoice",
+        "frontend/src/components/dashboard/page.tsx",
+        226
+      ],
+      [
+        "dashboard.quick_generate_report",
+        "Generate Report",
+        "frontend/src/components/dashboard/page.tsx",
+        227
+      ],
+      [
+        "dashboard.quick_book_appointment",
+        "Book Appointment",
+        "frontend/src/components/dashboard/page.tsx",
+        231
+      ],
+      [
+        "dashboard.quick_my_prescriptions",
+        "My Prescriptions",
+        "frontend/src/components/dashboard/page.tsx",
+        232
+      ],
+      [
+        "dashboard.quick_my_labs",
+        "My Lab Results",
+        "frontend/src/components/dashboard/page.tsx",
+        233
+      ],
+      [
+        "dashboard.patients_active",
+        "Active Patients",
+        "frontend/src/components/dashboard/page.tsx",
+        247
+      ],
+      [
+        "dashboard.active_in_clinic",
+        "Total active records",
+        "frontend/src/components/dashboard/page.tsx",
+        250
+      ],
+      [
+        "dashboard.appointments_today",
+        "Appointments Today",
+        "frontend/src/components/dashboard/page.tsx",
+        256
+      ],
+      [
+        "dashboard.completed_count",
+        "Completed: {{count}}",
+        "frontend/src/components/dashboard/page.tsx",
+        259
+      ]
+    ],
+    "hardcoded": [
+      [
+        "frontend/src/components/forms/form-renderer.tsx",
+        47,
+        "This field is required"
+      ],
+      [
+        "frontend/src/components/ui/breadcrumbs.tsx",
+        21,
+        "Dashboard"
+      ],
+      [
+        "frontend/src/components/dashboard/not-found-page.tsx",
+        15,
+        "Page not found"
+      ],
+      [
+        "frontend/src/components/dashboard/imaging-page.tsx",
+        1505,
+        "CALIB: 0.15 mm/px"
+      ],
+      [
+        "frontend/src/components/dashboard/error-boundary.tsx",
+        23,
+        "Something went wrong"
+      ],
+      [
+        "frontend/src/components/dashboard/page.tsx",
+        1070,
+        "Laboratory Order"
+      ],
+      [
+        "frontend/src/components/dashboard/soap-page.tsx",
+        365,
+        "SUKSES: Te dhenat u ruajten me sukses"
+      ],
+      [
+        "frontend/src/components/dashboard/billing-page.tsx",
+        290,
+        "NIVF (Invoice Hash):"
+      ],
+      [
+        "frontend/src/components/dashboard/patient-detail-page.tsx",
+        239,
+        "Promise"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        418,
+        "Free 14-day trial"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        424,
+        "No credit card"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        430,
+        "GDPR compliant"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        451,
+        "Dashboard Overview"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        452,
+        "Today&apos;s clinic activity"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        457,
+        "Live"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        466,
+        "Patients"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        474,
+        "Appointments"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        488,
+        "New prescription created"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        489,
+        "Dr. Hoxha • 2 min ago"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        497,
+        "Appointment confirmed"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        498,
+        "Patient: Elira • 5 min ago"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        506,
+        "Lab results ready"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        507,
+        "Patient: Arben • 10 min ago"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        528,
+        "Enterprise-grade"
+      ],
+      [
+        "frontend/src/app/page.tsx",
+        926,
+        "Company"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        28,
+        "Kontrolluesi dhe Përpunuesi i të Dhënave"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        33,
+        "Masa Teknike"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        35,
+        "Enkriptim i të dhënave në pushim dhe në transmetim"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        36,
+        "Kontroll aksesi bazuar në role (RBAC)"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        37,
+        "Gjurma automatike auditimi për çdo akses të dhënash"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        38,
+        "Aftësi të sigurta fshirjeje të dhënash"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        39,
+        "Vlerësime të rregullta të sigurisë"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        41,
+        "Të Drejtat e Subjekteve të të Dhënave"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        52,
+        "Data Controller & Processor"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        57,
+        "Technical Measures"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        59,
+        "Data encryption at rest and in transit"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        60,
+        "Role-based access control (RBAC)"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        61,
+        "Automated audit trails for all data access"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        62,
+        "Secure data deletion capabilities"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        63,
+        "Regular security assessments"
+      ],
+      [
+        "frontend/src/app/gdpr/page.tsx",
+        65,
+        "Data Subject Rights"
+      ],
+      [
+        "frontend/src/app/help/page.tsx",
+        189,
+        "Popular:"
+      ],
+      [
+        "frontend/src/app/help/page.tsx",
+        212,
+        "Browse by Topic"
+      ],
+      [
+        "frontend/src/app/help/page.tsx",
+        258,
+        "Frequently Asked Questions"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        146,
+        "Send us a message"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        147,
+        "We&apos;ll respond within 24 hours"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        160,
+        "Message sent!"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        235,
+        "General inquiry"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        236,
+        "Demo request"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        237,
+        "Technical support"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        238,
+        "Pricing information"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        239,
+        "Partnership"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        305,
+        "Interactive map"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        306,
+        "Rruga e Kavajës, 42, Tirana 1000"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        32,
+        "Informacioni i klinikës dhe stafit (emra, të dhëna kontakti, NIPT)"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        33,
+        "Regjistrat shëndetësorë të pacientëve (me pëlqimin tuaj të qartë si kontrollues i të dhënave)"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        34,
+        "Të dhëna përdorimi dhe regjistra sistemi për mirëmbajtjen e platformës"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        35,
+        "Informacion pagese për faturimin e abonimeve"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        40,
+        "Ofruar dhe mirëmbajtur platformën EMR"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        41,
+        "Procesuar pagesat dhe menaxhuar abonimet"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        42,
+        "Dërguar njoftime shërbimi dhe përditësime"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        43,
+        "Siguruar sigurinë dhe parandaluar mashtrimet"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        44,
+        "Zbatuar rregulloret shqiptare të kujdesit shëndetësor"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        49,
+        "Enkriptim end-to-end për të dhënat në transmetim (TLS 1.3)"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        50,
+        "Siguri nivel-rresht në PostgreSQL"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        51,
+        "Mbështetje për autentikim me shumë faktorë"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        52,
+        "Backup të automatizuar të rregullt"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        53,
+        "Regjistrim auditimi për çdo akses të dhënash"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        58,
+        "Hyni në të dhënat tuaja personale"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        59,
+        "Kërkoni korrigjimin e të dhënave të pasakta"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        60,
+        "Kërkoni fshirjen e të dhënave tuaja"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        61,
+        "Eksportoni të dhënat tuaja në një format të përdorshëm"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        62,
+        "Kundërshtoni përpunimin e të dhënave tuaja"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        80,
+        "Clinic and staff information (names, contact details, NIPT)"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        81,
+        "Patient health records (with your explicit consent as data controller)"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        82,
+        "Usage data and system logs for platform maintenance"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        83,
+        "Payment information for subscription billing"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        88,
+        "Provide and maintain the EMR platform"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        89,
+        "Process payments and manage subscriptions"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        90,
+        "Send service notifications and updates"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        91,
+        "Ensure security and prevent fraud"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        92,
+        "Comply with Albanian healthcare regulations"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        97,
+        "End-to-end encryption for data in transit (TLS 1.3)"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        98,
+        "Row-level security in PostgreSQL"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        99,
+        "Multi-factor authentication support"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        100,
+        "Regular automated backups"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        101,
+        "Audit logging for all data access"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        106,
+        "Access your personal data"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        107,
+        "Request correction of inaccurate data"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        108,
+        "Request deletion of your data"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        109,
+        "Export your data in a portable format"
+      ],
+      [
+        "frontend/src/app/privacy/page.tsx",
+        110,
+        "Object to processing of your data"
+      ],
+      [
+        "frontend/src/app/(auth)/reset-password/page.tsx",
+        78,
+        "Loading..."
+      ],
+      [
+        "frontend/src/app/(auth)/login/page.tsx",
+        175,
+        "Kartela EMR"
+      ],
+      [
+        "frontend/src/app/(auth)/verify-email/page.tsx",
+        44,
+        "Verifying your email..."
+      ],
+      [
+        "frontend/src/app/(auth)/verify-email/page.tsx",
+        62,
+        "Verification Failed"
+      ],
+      [
+        "frontend/src/app/(auth)/forgot-password/page.tsx",
+        70,
+        "Kartela EMR"
+      ],
+      [
+        "frontend/src/app/(auth)/register/page.tsx",
+        288,
+        "Loading plans..."
+      ],
+      [
+        "frontend/src/app/(auth)/register/page.tsx",
+        295,
+        "No plans available"
+      ],
+      [
+        "frontend/src/app/blog/page.tsx",
+        228,
+        "No articles found matching your criteria."
+      ],
+      [
+        "frontend/src/app/about/page.tsx",
+        139,
+        "Our Mission"
+      ],
+      [
+        "frontend/src/app/about/page.tsx",
+        158,
+        "Active Clinics"
+      ],
+      [
+        "frontend/src/app/about/page.tsx",
+        162,
+        "Patients Managed"
+      ],
+      [
+        "frontend/src/app/about/page.tsx",
+        166,
+        "Prescriptions"
+      ],
+      [
+        "frontend/src/app/about/page.tsx",
+        170,
+        "Uptime"
+      ],
+      [
+        "frontend/src/app/about/page.tsx",
+        186,
+        "Our Values"
+      ],
+      [
+        "frontend/src/app/about/page.tsx",
+        224,
+        "Our Team"
+      ],
+      [
+        "frontend/src/app/admin/login/page.tsx",
+        41,
+        "Platform Admin"
+      ],
+      [
+        "frontend/src/app/admin/login/page.tsx",
+        42,
+        "Kartela.al Administration"
+      ],
+      [
+        "frontend/src/app/admin/login/page.tsx",
+        54,
+        "Email"
+      ],
+      [
+        "frontend/src/app/admin/login/page.tsx",
+        65,
+        "Password"
+      ],
+      [
+        "frontend/src/app/dashboard/settings/page.tsx",
+        149,
+        "Scan this QR code with your authenticator app:"
+      ],
+      [
+        "frontend/src/app/dashboard/settings/page.tsx",
+        158,
+        "Or enter this key manually:"
+      ],
+      [
+        "frontend/src/app/dashboard/settings/page.tsx",
+        170,
+        "Verification Code"
+      ],
+      [
+        "frontend/src/app/dashboard/prescriptions/new/page.tsx",
+        119,
+        "Prescription Details"
+      ],
+      [
+        "frontend/src/app/dashboard/appointments/new/page.tsx",
+        103,
+        "Appointment Details"
+      ],
+      [
+        "frontend/src/app/dashboard/users/new/page.tsx",
+        66,
+        "First Name"
+      ],
+      [
+        "frontend/src/app/dashboard/users/new/page.tsx",
+        72,
+        "Last Name"
+      ],
+      [
+        "frontend/src/app/dashboard/users/new/page.tsx",
+        80,
+        "Email"
+      ],
+      [
+        "frontend/src/app/dashboard/users/new/page.tsx",
+        87,
+        "Phone"
+      ],
+      [
+        "frontend/src/app/dashboard/users/new/page.tsx",
+        95,
+        "Role"
+      ],
+      [
+        "frontend/src/app/dashboard/users/new/page.tsx",
+        105,
+        "Temporary Password"
+      ],
+      [
+        "frontend/src/app/dashboard/users/new/page.tsx",
+        109,
+        "User will be prompted to change this on first login."
+      ],
+      [
+        "frontend/src/app/dashboard/labs/new/page.tsx",
+        108,
+        "Order Details"
+      ],
+      [
+        "frontend/src/app/dashboard/patients/new/page.tsx",
+        145,
+        "Email"
+      ],
+      [
+        "frontend/src/store/use-session-store.ts",
+        18,
+        "Promise"
+      ],
+      [
+        "frontend/src/store/use-admin-session-store.ts",
+        17,
+        "Promise"
+      ]
+    ],
+    "attr_hardcoded": [
+      [
+        "frontend/src/components/ui/breadcrumbs.tsx",
+        13,
+        "aria-label",
+        "Breadcrumb"
+      ],
+      [
+        "frontend/src/components/dashboard/layout.tsx",
+        294,
+        "aria-label",
+        "Close navigation"
+      ],
+      [
+        "frontend/src/components/dashboard/layout.tsx",
+        450,
+        "aria-label",
+        "Open navigation"
+      ],
+      [
+        "frontend/src/components/dashboard/layout.tsx",
+        459,
+        "aria-label",
+        "Go back"
+      ],
+      [
+        "frontend/src/components/dashboard/layout.tsx",
+        476,
+        "aria-label",
+        "Toggle theme"
+      ],
+      [
+        "frontend/src/components/dashboard/patient-context-header.tsx",
+        78,
+        "title",
+        "New SOAP Note"
+      ],
+      [
+        "frontend/src/components/dashboard/patient-context-header.tsx",
+        84,
+        "title",
+        "New Prescription"
+      ],
+      [
+        "frontend/src/components/dashboard/patient-context-header.tsx",
+        90,
+        "title",
+        "Schedule Appointment"
+      ],
+      [
+        "frontend/src/app/help/page.tsx",
+        180,
+        "placeholder",
+        "Search for help articles..."
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        188,
+        "placeholder",
+        "Elira"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        200,
+        "placeholder",
+        "Hoxha"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        213,
+        "placeholder",
+        "elira@clinic.al"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        224,
+        "placeholder",
+        "MedLife Clinic"
+      ],
+      [
+        "frontend/src/app/contact/page.tsx",
+        251,
+        "placeholder",
+        "Tell us about your needs..."
+      ],
+      [
+        "frontend/src/app/(auth)/login/page.tsx",
+        205,
+        "placeholder",
+        "email@example.com"
+      ],
+      [
+        "frontend/src/app/(auth)/forgot-password/page.tsx",
+        95,
+        "placeholder",
+        "doctor@kartela.al"
+      ],
+      [
+        "frontend/src/app/(auth)/register/page.tsx",
+        455,
+        "placeholder",
+        "Health Clinic"
+      ],
+      [
+        "frontend/src/app/(auth)/register/page.tsx",
+        466,
+        "placeholder",
+        "L12345678X"
+      ],
+      [
+        "frontend/src/app/(auth)/register/page.tsx",
+        501,
+        "placeholder",
+        "doctor@clinic.al"
+      ],
+      [
+        "frontend/src/app/blog/page.tsx",
+        153,
+        "placeholder",
+        "Search articles..."
+      ],
+      [
+        "frontend/src/app/blog/page.tsx",
+        281,
+        "placeholder",
+        "Enter your email"
+      ],
+      [
+        "frontend/src/app/admin/login/page.tsx",
+        61,
+        "placeholder",
+        "admin@kartela.al"
+      ],
+      [
+        "frontend/src/app/admin/plans/new/page.tsx",
+        88,
+        "placeholder",
+        "e.g. PREMIUM"
+      ],
+      [
+        "frontend/src/app/dashboard/settings/page.tsx",
+        153,
+        "alt",
+        "MFA QR Code"
+      ],
+      [
+        "frontend/src/app/dashboard/labs/page.tsx",
+        202,
+        "title",
+        "View Results"
+      ],
+      [
+        "frontend/src/app/dashboard/patients/new/page.tsx",
+        130,
+        "placeholder",
+        "p.sh. I12345678A"
+      ],
+      [
+        "frontend/src/app/dashboard/patients/new/page.tsx",
+        147,
+        "placeholder",
+        "emri@domain.com"
+      ],
+      [
+        "frontend/src/app/dashboard/patients/new/page.tsx",
+        167,
+        "placeholder",
+        "p.sh. FSDKSH, INSIG"
+      ]
+    ],
+    "backend_msgs": [
+      [
+        "backend/src/main.ts",
+        109,
+        "Too many requests from this IP, please try again later"
+      ],
+      [
+        "backend/src/main.ts",
+        123,
+        "Too many verification attempts, please try again after 15 minutes"
+      ],
+      [
+        "backend/src/main.ts",
+        138,
+        "Too many registration attempts from this IP, please try again later"
+      ],
+      [
+        "backend/src/main.ts",
+        152,
+        "Too many password reset requests, please try again later"
+      ],
+      [
+        "backend/src/main.ts",
+        165,
+        "Too many contact form submissions, please try again later"
+      ],
+      [
+        "backend/src/main.ts",
+        179,
+        "Too many verification emails sent, please try again later"
+      ],
+      [
+        "backend/src/main.ts",
+        193,
+        "Too many token refresh attempts, please try again later"
+      ],
+      [
+        "backend/src/main.ts",
+        208,
+        "Too many admin login attempts, please try again later"
+      ],
+      [
+        "backend/src/main.ts",
+        222,
+        "Too many admin operations, please try again later"
+      ],
+      [
+        "backend/src/modules/email/contact.controller.ts",
+        61,
+        "Thank you for contacting us. We will get back to you soon."
+      ],
+      [
+        "backend/src/modules/webhook/webhook.controller.ts",
+        31,
+        "Webhook not configured"
+      ],
+      [
+        "backend/src/modules/webhook/webhook.controller.ts",
+        36,
+        "Missing signature"
+      ],
+      [
+        "backend/src/modules/webhook/webhook.controller.ts",
+        50,
+        "Invalid signature"
+      ],
+      [
+        "backend/src/modules/webhook/webhook.controller.ts",
+        76,
+        "Service temporarily unavailable — please retry"
+      ],
+      [
+        "backend/src/modules/webhook/webhook.controller.ts",
+        83,
+        "Idempotency check failed — please retry"
+      ],
+      [
+        "backend/src/modules/imaging/imaging.service.ts",
+        143,
+        "Imaging order is already completed"
+      ],
+      [
+        "backend/src/modules/imaging/imaging.service.ts",
+        147,
+        "Cannot complete a cancelled imaging order"
+      ],
+      [
+        "backend/src/modules/imaging/imaging.service.ts",
+        167,
+        "Cannot cancel a completed imaging order"
+      ],
+      [
+        "backend/src/modules/imaging/imaging.service.ts",
+        171,
+        "Imaging order is already cancelled"
+      ],
+      [
+        "backend/src/modules/imaging/imaging.service.ts",
+        189,
+        "Only orders with ORDERED status can be deleted"
+      ],
+      [
+        "backend/src/modules/imaging/dto/update-imaging-order.dto.ts",
+        6,
+        "Invalid imaging status"
+      ],
+      [
+        "backend/src/modules/pokpay/pokpay.service.ts",
+        51,
+        "FATAL: pokpay.baseUrl must be set in production environment"
+      ],
+      [
+        "backend/src/modules/appointment/appointment.service.ts",
+        179,
+        "Selected doctor is not active in this clinic"
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        4,
+        "Patient ID is required"
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        5,
+        ", { message: "
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        8,
+        "Doctor ID is required"
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        9,
+        ", { message: "
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        12,
+        "Scheduled date and time is required"
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        13,
+        "Invalid scheduled date format"
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        17,
+        "Duration must be an integer"
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        18,
+        "Duration must be at least 1 minute"
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        22,
+        "Reason must be a string"
+      ],
+      [
+        "backend/src/modules/appointment/dto/create-appointment.dto.ts",
+        26,
+        "Notes must be a string"
+      ],
+      [
+        "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+        6,
+        ", { message: "
+      ],
+      [
+        "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+        10,
+        ", { message: "
+      ],
+      [
+        "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+        14,
+        "Invalid scheduled date format"
+      ],
+      [
+        "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+        18,
+        "Duration must be an integer"
+      ],
+      [
+        "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+        19,
+        "Duration must be at least 1 minute"
+      ],
+      [
+        "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+        23,
+        "Reason must be a string"
+      ],
+      [
+        "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+        27,
+        "Notes must be a string"
+      ],
+      [
+        "backend/src/modules/appointment/dto/update-appointment.dto.ts",
+        31,
+        "Invalid appointment status"
+      ],
+      [
+        "backend/src/modules/ai/ai.controller.ts",
+        24,
+        "Text is required and must be 5000 characters or fewer"
+      ],
+      [
+        "backend/src/modules/ai/ai.controller.ts",
+        43,
+        "Bullet points are required and must be 5000 characters or fewer"
+      ],
+      [
+        "backend/src/modules/ai/ai.controller.ts",
+        53,
+        "Medications array is required"
+      ],
+      [
+        "backend/src/modules/notification/notification.service.ts",
+        30,
+        "Failed to create notification"
+      ],
+      [
+        "backend/src/modules/notification/notification.service.ts",
+        70,
+        "Failed to retrieve notifications"
+      ],
+      [
+        "backend/src/modules/notification/notification.service.ts",
+        95,
+        "Failed to mark notification as read"
+      ],
+      [
+        "backend/src/modules/notification/notification.service.ts",
+        115,
+        "Failed to mark all notifications as read"
+      ],
+      [
+        "backend/src/modules/notification/notification.service.ts",
+        132,
+        "Failed to get unread count"
+      ],
+      [
+        "backend/src/modules/notification/dto/create-notification.dto.ts",
+        4,
+        "User ID is required"
+      ],
+      [
+        "backend/src/modules/notification/dto/create-notification.dto.ts",
+        8,
+        "Notification type is required"
+      ],
+      [
+        "backend/src/modules/notification/dto/create-notification.dto.ts",
+        12,
+        "Title is required"
+      ],
+      [
+        "backend/src/modules/notification/dto/create-notification.dto.ts",
+        16,
+        "Message is required"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        23,
+        "A telemedicine session already exists for this appointment"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        51,
+        "Failed to create telemedicine session"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        79,
+        "Failed to find telemedicine session"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        107,
+        "Failed to find telemedicine session"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        116,
+        "Session is already ended"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        128,
+        "Failed to end telemedicine session"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        137,
+        "Cannot send messages to an ended session"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        152,
+        "Failed to send message"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        188,
+        "Failed to retrieve messages"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        210,
+        "Failed to retrieve active sessions"
+      ],
+      [
+        "backend/src/modules/telemedicine/telemedicine.service.ts",
+        235,
+        "Failed to retrieve patient sessions"
+      ],
+      [
+        "backend/src/modules/billing/billing.service.ts",
+        100,
+        "Invoice is already paid and fiscalized"
+      ],
+      [
+        "backend/src/modules/billing/billing.service.ts",
+        251,
+        "Cannot update a paid and fiscalized invoice"
+      ],
+      [
+        "backend/src/modules/billing/billing.service.ts",
+        295,
+        "Cannot delete a paid and fiscalized invoice"
+      ],
+      [
+        "backend/src/modules/billing/billing.service.ts",
+        345,
+        "Appointment does not belong to the selected patient"
+      ],
+      [
+        "backend/src/modules/billing/billing.service.ts",
+        470,
+        "Only paid and fiscalized invoices can be voided"
+      ],
+      [
+        "backend/src/modules/billing/billing.service.ts",
+        474,
+        "Invoice is already voided"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.spec.ts",
+        266,
+        "Payment not completed"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        98,
+        "Plan not found or inactive"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        136,
+        "Subscription not found"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        140,
+        "Subscription is already active"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        178,
+        "Subscription not found"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        190,
+        "Payment record not found"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        230,
+        "Payment not completed"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        234,
+        "Failed to confirm payment with provider"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        300,
+        "Subscription not found"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        322,
+        "Subscription not found"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.service.ts",
+        330,
+        "Plan not found or inactive"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.controller.ts",
+        85,
+        "plan_id must be a valid UUID"
+      ],
+      [
+        "backend/src/modules/subscription/subscription.controller.ts",
+        90,
+        "interval must be either "
+      ],
+      [
+        "backend/src/modules/subscription/dto/create-subscription.dto.ts",
+        4,
+        "Plan ID is required"
+      ],
+      [
+        "backend/src/modules/subscription/dto/create-subscription.dto.ts",
+        14,
+        "Order ID is required"
+      ],
+      [
+        "backend/src/modules/emr/emr.service.ts",
+        88,
+        "The requested record was not found"
+      ],
+      [
+        "backend/src/modules/emr/emr.service.ts",
+        264,
+        "Appointment does not belong to the selected patient"
+      ],
+      [
+        "backend/src/modules/emr/dto/create-soap.dto.ts",
+        19,
+        "Patient ID is required"
+      ],
+      [
+        "backend/src/modules/emr/dto/create-soap.dto.ts",
+        27,
+        "Subjective complaints are required"
+      ],
+      [
+        "backend/src/modules/emr/dto/create-soap.dto.ts",
+        31,
+        "Objective findings are required"
+      ],
+      [
+        "backend/src/modules/emr/dto/create-soap.dto.ts",
+        35,
+        "Clinical assessment is required"
+      ],
+      [
+        "backend/src/modules/emr/dto/create-soap.dto.ts",
+        39,
+        "Care plan is required"
+      ],
+      [
+        "backend/src/modules/auth/google-auth.service.ts",
+        24,
+        "Google authentication is not configured"
+      ],
+      [
+        "backend/src/modules/auth/google-auth.service.ts",
+        31,
+        "Google account has no email"
+      ],
+      [
+        "backend/src/modules/auth/google-auth.service.ts",
+        35,
+        "Google account email is not verified"
+      ],
+      [
+        "backend/src/modules/auth/google-auth.service.ts",
+        51,
+        "Your account has been deactivated"
+      ],
+      [
+        "backend/src/modules/auth/google-auth.service.ts",
+        156,
+        "Invalid Google token"
+      ],
+      [
+        "backend/src/modules/auth/google-auth.service.ts",
+        161,
+        "Google authentication failed"
+      ],
+      [
+        "backend/src/modules/auth/google-auth.service.ts",
+        173,
+        "REFRESH_JWT_SECRET environment variable is not defined!"
+      ],
+      [
+        "backend/src/modules/auth/jwt.strategy.ts",
+        27,
+        "JWT_SECRET environment variable is required but not set"
+      ],
+      [
+        "backend/src/modules/auth/jwt.strategy.ts",
+        51,
+        "Platform admin is inactive or does not exist"
+      ],
+      [
+        "backend/src/modules/auth/jwt.strategy.ts",
+        58,
+        "Invalid token payload"
+      ],
+      [
+        "backend/src/modules/auth/jwt.strategy.ts",
+        76,
+        "User is inactive or does not exist"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        60,
+        "User email already registered"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        166,
+        "Invalid email or password"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        174,
+        "Please verify your email address before logging in."
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        215,
+        "Invalid email or password"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        272,
+        "Temporary token is expired or invalid"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        276,
+        "Invalid token purpose"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        284,
+        "MFA configuration invalid"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        289,
+        "MFA_ENCRYPTION_KEY environment variable is not defined!"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        307,
+        "Invalid MFA verification code or recovery code"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        342,
+        "If an account exists for this email, password reset instructions have been sent."
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        383,
+        "Invalid or expired reset token"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        402,
+        "Password has been reset successfully"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        411,
+        "User not found"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        416,
+        "Current password is incorrect"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        431,
+        "Password changed successfully"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        439,
+        "User not found"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        447,
+        "MFA_ENCRYPTION_KEY environment variable is not defined!"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        467,
+        "MFA not set up"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        472,
+        "MFA_ENCRYPTION_KEY environment variable is not defined!"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        478,
+        "Invalid code. Setup failed."
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        500,
+        "User not found"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        505,
+        "Either MFA code or password is required to disable MFA"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        511,
+        "Incorrect password"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        516,
+        "MFA_ENCRYPTION_KEY environment variable is not defined!"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        529,
+        "Invalid MFA code or recovery code"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        556,
+        "REFRESH_JWT_SECRET environment variable is not defined!"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        561,
+        "Invalid or expired refresh token"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        569,
+        "Session expired"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        574,
+        "Invalid session"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        619,
+        "REFRESH_JWT_SECRET environment variable is not defined!"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        646,
+        "Invalid or expired verification token"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        650,
+        "Email is already verified"
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        655,
+        "Verification token has expired. Please request a new one."
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        670,
+        "Email verified successfully. You can now log in."
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        679,
+        "If an account exists, a verification email has been sent."
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        683,
+        "Email is already verified."
+      ],
+      [
+        "backend/src/modules/auth/auth.service.ts",
+        704,
+        "Verification email sent."
+      ]
+    ]
+  }
+}

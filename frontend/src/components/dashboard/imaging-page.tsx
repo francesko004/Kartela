@@ -42,14 +42,6 @@ const STATUS_STYLES: Record<string, string> = {
   CANCELLED: 'bg-red-50 text-red-700 border border-red-200',
 };
 
-const STATUS_LABELS: Record<string, string> = {
-  ORDERED: 'Ordered',
-  SCHEDULED: 'Scheduled',
-  IN_PROGRESS: 'In Progress',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-};
-
 const MODALITY_STYLES: Record<string, string> = {
   XRAY: 'bg-indigo-50 text-indigo-700 border border-indigo-200',
   CT: 'bg-violet-50 text-violet-700 border border-violet-200',
@@ -58,6 +50,10 @@ const MODALITY_STYLES: Record<string, string> = {
   ECG: 'bg-rose-50 text-rose-700 border border-rose-200',
   ENDOSCOPY: 'bg-orange-50 text-orange-700 border border-orange-200',
 };
+
+function translatedStatus(t: ReturnType<typeof useTranslation>['t'], status?: string) {
+  return status ? t(`status.${status}` as any, status) : '-';
+}
 
 export default function ImagingPage() {
   const { t, i18n } = useTranslation();
@@ -249,7 +245,7 @@ export default function ImagingPage() {
     }
   }
 
-    <Breadcrumbs items={[{label: "Imaging"}]} />
+    <Breadcrumbs items={[{ label: t('imaging.title') }]} />
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -360,7 +356,7 @@ export default function ImagingPage() {
                     </td>
                     <td className="px-5 py-4">
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[order.status] || STATUS_STYLES.ORDERED}`}>
-                        {STATUS_LABELS[order.status] || order.status || '-'}
+                        {translatedStatus(t, order.status)}
                       </span>
                     </td>
                     <td className="px-5 py-4 text-slate-500 dark:text-slate-400">
@@ -558,13 +554,13 @@ export default function ImagingPage() {
                     </p>
                     {selectedOrder.patient?.date_of_birth && (
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        DOB: {new Date(selectedOrder.patient.date_of_birth).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US')}
+                        {t('imaging.dob')}: {new Date(selectedOrder.patient.date_of_birth).toLocaleDateString(lang === 'sq' ? 'sq-AL' : 'en-US')}
                         {selectedOrder.patient.gender ? ` · ${selectedOrder.patient.gender}` : ''}
                       </p>
                     )}
                   </div>
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[selectedOrder.status] || STATUS_STYLES.ORDERED}`}>
-                    {STATUS_LABELS[selectedOrder.status] || selectedOrder.status || '-'}
+                    {translatedStatus(t, selectedOrder.status)}
                   </span>
                 </div>
 
@@ -602,12 +598,12 @@ export default function ImagingPage() {
                     <p className="text-[10px] uppercase tracking-wider text-slate-400">PACS</p>
                     <div className="grid grid-cols-1 gap-2">
                       <div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">Study UID</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{t('imaging.study_uid')}</p>
                         <p className="text-xs text-slate-700 dark:text-slate-300 font-mono break-all">{selectedOrder.pacs_study_uid}</p>
                       </div>
                       {selectedOrder.pacs_url && (
                         <div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">PACS URL</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{t('imaging.pacs_url')}</p>
                           <p className="text-xs text-slate-700 dark:text-slate-300 font-mono break-all">{selectedOrder.pacs_url}</p>
                         </div>
                       )}
@@ -703,28 +699,28 @@ export default function ImagingPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  PACS Study UID <span className="text-red-500">*</span>
+                  {t('imaging.pacs_study_uid')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={completePacsUid}
                   onChange={(e) => setCompletePacsUid(e.target.value)}
-                  placeholder="e.g. 1.2.840.113619.2.55.3..."
+                  placeholder={t('imaging.pacs_study_uid_placeholder')}
                   className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  PACS URL <span className="text-red-500">*</span>
+                  {t('imaging.pacs_url')} <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="url"
                   required
                   value={completePacsUrl}
                   onChange={(e) => setCompletePacsUrl(e.target.value)}
-                  placeholder="https://pacs.example.com/view/..."
+                  placeholder={t('imaging.pacs_url_placeholder')}
                   className="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"
                 />
               </div>
@@ -1317,7 +1313,7 @@ const DicomViewerModal = ({ onClose, order }: { onClose: () => void; order: any 
           <div className="w-64 bg-slate-900 border-r border-slate-800 p-4 flex flex-col justify-between overflow-y-auto">
             <div className="space-y-6">
               <div className="bg-slate-950 rounded-xl p-3 border border-slate-800 space-y-1.5 font-mono text-[11px]">
-                <p className="text-slate-500 dark:text-slate-400 uppercase text-[9px] font-bold tracking-wider">Patient Information</p>
+                <p className="text-slate-500 dark:text-slate-400 uppercase text-[9px] font-bold tracking-wider">{t('imaging.patient_information')}</p>
                 <p className="font-bold text-slate-200 truncate">{order?.patient?.full_name?.toUpperCase() || 'ANONYMOUS'}</p>
                 <p>NID: {order?.patient?.national_id || 'N/A'}</p>
                 <p>GENDER: {order?.patient?.gender || 'N/A'}</p>
@@ -1325,7 +1321,7 @@ const DicomViewerModal = ({ onClose, order }: { onClose: () => void; order: any 
               </div>
 
               <div className="space-y-2">
-                <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">Active Tools</p>
+                <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">{t('imaging.active_tools')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <button
                     onClick={() => setActiveTool('pan')}
@@ -1364,11 +1360,11 @@ const DicomViewerModal = ({ onClose, order }: { onClose: () => void; order: any 
               </div>
 
               <div className="space-y-4">
-                <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">Window Leveling (WW/WL)</p>
+                <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">{t('imaging.window_leveling')}</p>
                 <div className="space-y-3">
                   <div>
                     <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
-                      <span>Window Width</span>
+                      <span>{t('imaging.window_width')}</span>
                       <span>{windowWidth} HU</span>
                     </div>
                     <input
@@ -1382,7 +1378,7 @@ const DicomViewerModal = ({ onClose, order }: { onClose: () => void; order: any 
                   </div>
                   <div>
                     <div className="flex justify-between text-[10px] font-mono text-slate-400 mb-1">
-                      <span>Window Level</span>
+                      <span>{t('imaging.window_level')}</span>
                       <span>{windowLevel} HU</span>
                     </div>
                     <input
@@ -1395,7 +1391,7 @@ const DicomViewerModal = ({ onClose, order }: { onClose: () => void; order: any 
                     />
                   </div>
                   <div className="flex items-center justify-between text-xs py-1">
-                    <span className="text-slate-400">Invert Palette</span>
+                    <span className="text-slate-400">{t('imaging.invert_palette')}</span>
                     <input
                       type="checkbox"
                       checked={invert}
@@ -1404,7 +1400,7 @@ const DicomViewerModal = ({ onClose, order }: { onClose: () => void; order: any 
                     />
                   </div>
                   <div className="flex items-center justify-between text-xs py-1">
-                    <span className="text-slate-400">Display HUD Overlays</span>
+                    <span className="text-slate-400">{t('imaging.display_hud_overlays')}</span>
                     <input
                       type="checkbox"
                       checked={showOverlays}
@@ -1416,7 +1412,7 @@ const DicomViewerModal = ({ onClose, order }: { onClose: () => void; order: any 
               </div>
 
               <div className="space-y-2">
-                <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">Presets</p>
+                <p className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">{t('imaging.presets')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   <button
                     onClick={() => applyPreset('soft_tissue')}
@@ -1516,7 +1512,7 @@ const DicomViewerModal = ({ onClose, order }: { onClose: () => void; order: any 
 
           {order?.modality !== 'XRAY' && (
             <div className="w-32 bg-slate-900 border-l border-slate-800 p-3 flex flex-col items-center justify-start overflow-y-auto">
-              <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-3 tracking-wider text-center">Slices Grid</p>
+              <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-3 tracking-wider text-center">{t('imaging.slices_grid')}</p>
               <div className="w-full space-y-3">
                 {Array.from({ length: 12 }).map((_, idx) => {
                   const sliceNum = idx + 1;

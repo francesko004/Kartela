@@ -1,5 +1,7 @@
-import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseInterceptors, HttpCode, HttpStatus, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseInterceptors, HttpCode, HttpStatus, ParseUUIDPipe, Res } from '@nestjs/common';
+import { Response } from 'express';
 import { EmrService } from './emr.service.js';
+import { EmrPdfService } from './emr-pdf.service.js';
 import { CreateSoapDto } from './dto/create-soap.dto.js';
 import { UpdateSoapDto } from './dto/update-soap.dto.js';
 import { TenantInterceptor } from '../../common/interceptors/tenant.interceptor.js';
@@ -11,7 +13,10 @@ import { UserRole } from '@prisma/client';
 @UseInterceptors(TenantInterceptor, AuditInterceptor)
 @Controller('emr')
 export class EmrController {
-  constructor(private readonly emrService: EmrService) {}
+  constructor(
+    private readonly emrService: EmrService,
+    private readonly emrPdfService: EmrPdfService,
+  ) {}
 
   @Post('soap')
   @Roles(UserRole.DOCTOR, UserRole.CLINIC_OWNER)
@@ -39,6 +44,22 @@ export class EmrController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     return this.emrService.findSoapNote(user.tenant_id, id, user);
+  }
+
+  @Get('soap/:id/pdf')
+  @Roles(UserRole.DOCTOR, UserRole.NURSE, UserRole.CLINIC_OWNER, UserRole.PATIENT)
+  async downloadSoapPdf(
+    @CurrentUser() user: any,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Res() res: Response,
+  ) {
+    const pdfBuffer = await this.emrPdfService.generateSoapPdf(user.tenant_id, id, user);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="soap-${id.slice(0, 8)}.pdf"`,
+      'Content-Length': pdfBuffer.length,
+    });
+    res.end(pdfBuffer);
   }
 
   @Get('soap-suggest')

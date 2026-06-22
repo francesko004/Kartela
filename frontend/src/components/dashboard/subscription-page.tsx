@@ -33,7 +33,27 @@ function usageTone(percent: number) {
  return 'bg-emerald-500 text-emerald-600 border-emerald-200';
 }
 
-function UsageCard({ icon: Icon, label, used, limit, suffix = '' }: { icon: any; label: string; used: number; limit: number; suffix?: string }) {
+function UsageCard({
+ icon: Icon,
+ label,
+ used,
+ limit,
+ suffix = '',
+ unlimitedLabel,
+ limitReachedLabel,
+ closeToLimitLabel,
+ percentUsedLabel,
+}: {
+ icon: any;
+ label: string;
+ used: number;
+ limit: number;
+ suffix?: string;
+ unlimitedLabel: string;
+ limitReachedLabel: string;
+ closeToLimitLabel: string;
+ percentUsedLabel: string;
+}) {
  const percent = usagePercent(used, limit);
  const tone = usageTone(percent);
  return (
@@ -42,7 +62,7 @@ function UsageCard({ icon: Icon, label, used, limit, suffix = '' }: { icon: any;
  <div>
  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{label}</p>
  <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
- {used.toLocaleString()}{suffix} <span className="text-sm font-medium text-slate-400">/ {limit ? limit.toLocaleString() + suffix : 'Unlimited'}</span>
+ {used.toLocaleString()}{suffix} <span className="text-sm font-medium text-slate-400">/ {limit ? limit.toLocaleString() + suffix : unlimitedLabel}</span>
  </p>
  </div>
  <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${tone.replace('bg-', 'bg-').replace('text-', 'text-')}/10`}>
@@ -53,7 +73,7 @@ function UsageCard({ icon: Icon, label, used, limit, suffix = '' }: { icon: any;
  <div className={`h-full rounded-full ${tone.split(' ')[0]}`} style={{ width: `${percent}%` }} />
  </div>
  <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
- {percent >= 100 ? 'Limit reached' : percent >= 85 ? 'Close to plan limit' : `${percent}% used`}
+ {percent >= 100 ? limitReachedLabel : percent >= 85 ? closeToLimitLabel : percentUsedLabel}
  </p>
  </div>
  );
@@ -252,10 +272,10 @@ export default function SubscriptionPage() {
  <div>
  <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
  <TrendingUp className="h-5 w-5 text-sky-500" />
- Plan Usage
+ {t('subscription.plan_usage')}
  </h2>
  <p className="text-sm text-slate-500 dark:text-slate-400">
- Monitor active clinic usage against the current {usage.plan?.display_name_en || usage.plan?.name || 'Free'} plan limits.
+ {t('subscription.plan_usage_desc', { plan: usage.plan?.display_name_en || usage.plan?.name || t('subscription.free') })}
  </p>
  </div>
  <span className="inline-flex w-fit rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
@@ -263,24 +283,24 @@ export default function SubscriptionPage() {
  </span>
  </div>
  <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
- <UsageCard icon={Users} label="Users" used={usage.usage.users} limit={usage.limits.users} />
- <UsageCard icon={Users} label="Patients" used={usage.usage.patients} limit={usage.limits.patients} />
- <UsageCard icon={HardDrive} label="Storage" used={usage.usage.storage_mb} limit={usage.limits.storage_mb} suffix=" MB" />
+ <UsageCard icon={Users} label={t('subscription.users')} used={usage.usage.users} limit={usage.limits.users} unlimitedLabel={t('subscription.unlimited')} limitReachedLabel={t('subscription.limit_reached')} closeToLimitLabel={t('subscription.close_to_limit')} percentUsedLabel={t('subscription.percent_used', { percent: usagePercent(usage.usage.users, usage.limits.users) })} />
+ <UsageCard icon={Users} label={t('subscription.patients')} used={usage.usage.patients} limit={usage.limits.patients} unlimitedLabel={t('subscription.unlimited')} limitReachedLabel={t('subscription.limit_reached')} closeToLimitLabel={t('subscription.close_to_limit')} percentUsedLabel={t('subscription.percent_used', { percent: usagePercent(usage.usage.patients, usage.limits.patients) })} />
+ <UsageCard icon={HardDrive} label={t('subscription.storage')} used={usage.usage.storage_mb} limit={usage.limits.storage_mb} suffix=" MB" unlimitedLabel={t('subscription.unlimited')} limitReachedLabel={t('subscription.limit_reached')} closeToLimitLabel={t('subscription.close_to_limit')} percentUsedLabel={t('subscription.percent_used', { percent: usagePercent(usage.usage.storage_mb, usage.limits.storage_mb) })} />
  </div>
  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
  <div className="rounded-2xl border border-slate-200/60 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
  <Calendar className="h-5 w-5 text-sky-500" />
- <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Appointments this month</p>
+ <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('subscription.appointments_this_month')}</p>
  <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{usage.usage.appointments_this_month}</p>
  </div>
  <div className="rounded-2xl border border-slate-200/60 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
  <CreditCard className="h-5 w-5 text-emerald-500" />
- <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Invoices this month</p>
+ <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('subscription.invoices_this_month')}</p>
  <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{usage.usage.invoices_this_month}</p>
  </div>
  <div className="rounded-2xl border border-slate-200/60 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
  <FileText className="h-5 w-5 text-amber-500" />
- <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Documents</p>
+ <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{t('subscription.documents')}</p>
  <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-white">{usage.usage.documents}</p>
  </div>
  </div>

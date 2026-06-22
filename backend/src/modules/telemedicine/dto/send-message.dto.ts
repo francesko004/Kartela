@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsUUID } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional } from 'class-validator';
 
 export class SendMessageDto {
   @IsString()
@@ -8,8 +8,4 @@ export class SendMessageDto {
   @IsString()
   @IsOptional()
   file_url?: string;
-
-  @IsUUID()
-  @IsOptional()
-  sender_id?: string;
 }

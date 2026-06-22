@@ -29,8 +29,9 @@ export class TelemedicineController {
   @Roles(UserRole.CLINIC_OWNER, UserRole.DOCTOR, UserRole.NURSE, UserRole.RECEPTIONIST)
   async getActiveSessions(
     @CurrentUser('tenant_id') tenantId: string,
+    @Query() pagination?: PaginationDto,
   ) {
-    return this.telemedicineService.getActiveSessions(tenantId);
+    return this.telemedicineService.getActiveSessions(tenantId, pagination?.page, pagination?.limit);
   }
 
   @Get('appointment/:appointmentId')
@@ -47,8 +48,9 @@ export class TelemedicineController {
   async getPatientSessions(
     @CurrentUser('tenant_id') tenantId: string,
     @Param('patientId', new ParseUUIDPipe()) patientId: string,
+    @Query() pagination?: PaginationDto,
   ) {
-    return this.telemedicineService.getPatientSessions(tenantId, patientId);
+    return this.telemedicineService.getPatientSessions(tenantId, patientId, pagination?.page, pagination?.limit);
   }
 
   @Get(':id')
@@ -73,10 +75,11 @@ export class TelemedicineController {
   @Roles(UserRole.CLINIC_OWNER, UserRole.DOCTOR, UserRole.NURSE, UserRole.RECEPTIONIST, UserRole.PATIENT)
   async sendMessage(
     @CurrentUser('tenant_id') tenantId: string,
+    @CurrentUser('id') userId: string,
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body() dto: SendMessageDto,
   ) {
-    return this.telemedicineService.sendMessage(tenantId, id, dto);
+    return this.telemedicineService.sendMessage(tenantId, id, userId, dto);
   }
 
   @Get(':id/messages')

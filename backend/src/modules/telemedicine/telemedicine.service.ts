@@ -129,7 +129,7 @@ export class TelemedicineService {
     }
   }
 
-  async sendMessage(tenantId: string, sessionId: string, dto: SendMessageDto) {
+  async sendMessage(tenantId: string, sessionId: string, senderId: string, dto: SendMessageDto) {
     try {
       const session = await this.findSession(tenantId, sessionId);
 
@@ -141,7 +141,7 @@ export class TelemedicineService {
         data: {
           tenant_id: tenantId,
           session_id: sessionId,
-          sender_id: dto.sender_id ?? '',
+          sender_id: senderId,
           content: dto.content,
           file_url: dto.file_url,
         },
@@ -189,47 +189,92 @@ export class TelemedicineService {
     }
   }
 
-  async getActiveSessions(tenantId: string) {
+  async getActiveSessions(tenantId: string, page?: number, limit?: number) {
     try {
-      return this.prisma.client.telemedicineSession.findMany({
-        where: { tenant_id: tenantId, is_active: true },
-        include: {
-          appointment: {
-            select: {
-              id: true,
-              scheduled_at: true,
-              patient: { select: { id: true, full_name: true } },
-              doctor: { select: { id: true, first_name: true, last_name: true } },
+      const p = page || 1;
+      const l = limit || 20;
+      const skip = (p - 1) * l;
+      const where = { tenant_id: tenantId, is_active: true };
+
+      const [data, total] = await Promise.all([
+        this.prisma.client.telemedicineSession.findMany({
+          where,
+          include: {
+            appointment: {
+              select: {
+                id: true,
+                scheduled_at: true,
+                patient: { select: { id: true, full_name: true } },
+                doctor: { select: { id: true, first_name: true, last_name: true } },
+              },
             },
           },
+          orderBy: { created_at: 'desc' },
+          skip,
+          take: l,
+        }),
+        this.prisma.client.telemedicineSession.count({ where }),
+      ]);
+
+      return {
+        data,
+        meta: {
+          page: p,
+          limit: l,
+          total,
+          totalPages: Math.ceil(total / l),
         },
-        orderBy: { created_at: 'desc' },
-      });
+      };
     } catch (error) {
       this.logger.error('Failed to get active sessions', error);
       throw new HttpException('Failed to retrieve active sessions', HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
 
-  async getPatientSessions(tenantId: string, patientId: string) {
+  async getPatientSessions(tenantId: string, patientId: string, page?: number, limit?: number) {
     try {
-      return this.prisma.client.telemedicineSession.findMany({
-        where: {
-          tenant_id: tenantId,
-          appointment: { patient_id: patientId },
-        },
-        include: {
-          appointment: {
-            select: {
-              id: true,
-              scheduled_at: true,
-              patient: { select: { id: true, full_name: true } },
-              doctor: { select: { id: true, first_name: true, last_name: true } },
+      const p = page || 1;
+      const l = limit || 20;
+      const skip = (p - 1) * l;
+      const where = {
+        tenant_id: tenantId,
+        appointment: { patient_id: patientId },
+      };
+
+      const [data, total] = await Promise.all([
+        this.prisma.client.telemedicineSession.findMany({
+          where,
+          include: {
+            appointment: {
+              select: {
+                id: true,
+                scheduled_at: true,
+                patient: { select: { id: true, full_name: true } },
+                doctor: { select: { id: true, first_name: true, last_name: true } },
+              },
             },
           },
+          orderBy: { created_at: 'desc' },
+          skip,
+          take: l,
+        }),
+        this.prisma.client.telemedicineSession.count({
+          where: {
+          tenant_id: tenantId,
+          appointment: { patient_id: patientId },
+          },
+        }),
+      ]);
+
+      return {
+        data,
+        meta: {
+          page: p,
+          limit: l,
+          total,
+          totalPages: Math.ceil(total / l),
         },
-        orderBy: { created_at: 'desc' },
-      });
+      };
     } catch (error) {
       this.logger.error('Failed to get patient sessions', error);
       throw new HttpException('Failed to retrieve patient sessions', HttpStatus.INTERNAL_SERVER_ERROR);

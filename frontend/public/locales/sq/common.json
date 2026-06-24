@@ -54,21 +54,22 @@
     "retry": "Provo përsëri"
   },
   "nav": {
-    "dashboard": "Dashboard",
-    "patients": "Pacientët",
+    "audit_trail": "Gjurmimi i veprimieve",
+    "availability": "Orari",
+    "billing": "Fakturation",
     "calendar": "Kalendari",
-    "billing": "Faturimi",
+    "dashboard": "Paneli",
+    "imaging": "Imazhet mjekësore",
     "inventory": "Inventari",
-    "prescriptions": "Recetat",
     "laboratories": "Laboratorët",
-    "imaging": "Imazheria",
+    "patients": "Pacientët",
+    "prescriptions": "Recetat",
     "reports": "Raportet",
     "settings": "Cilësimet",
-    "audit_trail": "Audit Trail",
-    "users": "Menaxhimi i Stafit",
+    "sms": "SMS",
     "subscription": "Abonimi",
     "telemedicine": "Telemedicina",
-    "sms": "SMS"
+    "users": "Menaxhimi i stafit"
   },
   "login": {
     "signin": "Hyni në llogari",
@@ -1440,8 +1441,5 @@
       "no_slots": "Nuk ka ore të lira në këtë ditë.",
       "loading": "Po ngarkohen orët e lira..."
     }
-  },
-  "nav": {
-    "availability": "Orari"
   }
 }

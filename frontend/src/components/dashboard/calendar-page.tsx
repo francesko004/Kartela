@@ -498,6 +498,7 @@ export default function CalendarPage() {
               <button
                 onClick={view === 'month' ? handlePrevMonth : () => setSelectedDate(new Date(selectedDate.getTime() - 86400000))}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 transition-colors"
+                aria-label={view === 'month' ? t('calendar.prev_month', 'Previous month') : t('calendar.prev_day', 'Previous day')}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -510,6 +511,7 @@ export default function CalendarPage() {
               <button
                 onClick={view === 'month' ? handleNextMonth : () => setSelectedDate(new Date(selectedDate.getTime() + 86400000))}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 transition-colors"
+                aria-label={view === 'month' ? t('calendar.next_month', 'Next month') : t('calendar.next_day', 'Next day')}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>

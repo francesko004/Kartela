@@ -742,6 +742,8 @@ export default function SoapNotePage({ params: paramsPromise }: { params: Promis
  type="button"
  onClick={() => handleRemoveMedication(idx)}
  className="text-red-500 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors"
+ aria-label={t('soap.remove_medication', 'Remove medication')}
+ title={t('soap.remove_medication', 'Remove medication')}
  >
  <Trash2 className="w-4 h-4" />
  </button>

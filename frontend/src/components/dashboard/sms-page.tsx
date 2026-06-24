@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import apiClient from '@/lib/api-client';
 import { useSessionStore } from '@/store/use-session-store';
@@ -269,9 +269,8 @@ export default function SmsPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {logs.map((log) => (
-                  <>
+                  <Fragment key={log.id}>
                     <tr
-                      key={log.id}
                       className="cursor-pointer transition hover:bg-slate-50"
                       onClick={() => setExpandedRow(expandedRow === log.id ? null : log.id)}
                     >
@@ -297,14 +296,14 @@ export default function SmsPage() {
                       </td>
                     </tr>
                     {expandedRow === log.id && (
-                      <tr key={`${log.id}-expanded`}>
+                      <tr>
                         <td colSpan={6} className="px-5 py-4 bg-slate-50">
                           <p className="text-sm font-medium text-slate-700 mb-1">{t('sms.full_message', 'Full Message:')}</p>
                           <p className="text-sm text-slate-600 whitespace-pre-wrap">{log.message}</p>
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

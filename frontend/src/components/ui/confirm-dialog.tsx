@@ -43,8 +43,8 @@ export default function ConfirmDialog({
       <div className="p-6">
         {message && (
           <div className="flex items-start gap-4">
-            <div className={}>
-              <AlertTriangle className={} />
+            <div className="shrink-0">
+              <AlertTriangle className="h-5 w-5 text-amber-500" />
             </div>
             <p className="text-sm text-slate-600 dark:text-slate-300">{message}</p>
           </div>
@@ -60,7 +60,11 @@ export default function ConfirmDialog({
           <button
             onClick={onClose}
             disabled={loading}
-            className={}
+            className={`min-h-[44px] px-4 py-2 text-sm font-medium rounded-xl text-white transition-colors disabled:opacity-50 ${
+              resolvedVariant === 'danger'
+                ? 'bg-red-600 hover:bg-red-700'
+                : 'bg-amber-600 hover:bg-amber-700'
+            }`}
           >
             {loading ? 'Processing...' : confirmLabel}
           </button>

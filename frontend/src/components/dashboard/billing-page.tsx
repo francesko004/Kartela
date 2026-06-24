@@ -136,37 +136,49 @@ export default function BillingPage() {
 
  // Download Invoice PDF
  const handleDownloadPdf = async (invoiceId: string) => {
-  setDownloadingPdf(true);
-  try {
-   const response = await apiClient.get(`/billing/invoices/${invoiceId}/pdf`, {
-    responseType: 'blob',
-   });
-   const blob = new Blob([response.data], { type: 'application/pdf' });
-   const url = window.URL.createObjectURL(blob);
-   window.open(url, '_blank');
-   // Delay revocation to ensure the new tab has time to load the blob
-   setTimeout(() => window.URL.revokeObjectURL(url), 5000);
-  } catch (err: any) {
-   setErrorMsg(err.response?.data?.message || t('billing_desk.failed_download_pdf'));
-  } finally {
-   setDownloadingPdf(false);
-  }
+   setDownloadingPdf(true);
+   try {
+     const response = await apiClient.get(`/billing/invoices/${invoiceId}/pdf`, {
+       responseType: 'blob',
+     });
+     const blob = new Blob([response.data], { type: 'application/pdf' });
+     const url = window.URL.createObjectURL(blob);
+     // Use programmatic anchor download instead of window.open to avoid
+     // popup blockers and ensure the file is downloaded rather than previewed.
+     const link = document.createElement('a');
+     link.href = url;
+     link.download = `invoice-${invoiceId}.pdf`;
+     document.body.appendChild(link);
+     link.click();
+     document.body.removeChild(link);
+     // Revoke after a short delay — the download has already started.
+     setTimeout(() => window.URL.revokeObjectURL(url), 5000);
+   } catch (err: any) {
+     setErrorMsg(err.response?.data?.message || t('billing_desk.failed_download_pdf'));
+   } finally {
+     setDownloadingPdf(false);
+   }
  };
 
  // Download Thermal Receipt (80mm)
  const handleDownloadThermal = async (invoiceId: string) => {
-  setDownloadingThermal(true);
-  try {
-   const response = await apiClient.get(`/billing/invoices/${invoiceId}/receipt?format=thermal`, {
-    responseType: 'blob',
-   });
-   const blob = new Blob([response.data], { type: 'application/pdf' });
-   const url = window.URL.createObjectURL(blob);
-   window.open(url, '_blank');
-   setTimeout(() => window.URL.revokeObjectURL(url), 5000);
-  } catch (err: any) {
-   setErrorMsg(err.response?.data?.message || t('billing_desk.failed_download_pdf'));
-  } finally {
+   setDownloadingThermal(true);
+   try {
+     const response = await apiClient.get(`/billing/invoices/${invoiceId}/receipt?format=thermal`, {
+       responseType: 'blob',
+     });
+     const blob = new Blob([response.data], { type: 'application/pdf' });
+     const url = window.URL.createObjectURL(blob);
+     const link = document.createElement('a');
+     link.href = url;
+     link.download = `receipt-${invoiceId}.pdf`;
+     document.body.appendChild(link);
+     link.click();
+     document.body.removeChild(link);
+     setTimeout(() => window.URL.revokeObjectURL(url), 5000);
+   } catch (err: any) {
+     setErrorMsg(err.response?.data?.message || t('billing_desk.failed_download_pdf'));
+   } finally {
    setDownloadingThermal(false);
   }
  };

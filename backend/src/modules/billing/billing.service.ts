@@ -101,21 +101,77 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
     }
 
     const issuedAt = new Date();
-    try {
-      const fiscalization = await this.fiscalizationProvider.fiscalize({
-        invoiceId: invoice.id,
-        tenantFiscalCode: invoice.tenant.fiscal_code,
-        amount: Number(invoice.grand_total),
-        paymentMethod,
-        issuedAt,
-        items: invoice.items.map((item) => ({
-          name: item.service_name,
-          quantity: item.quantity,
-          unitPrice: Number(item.unit_price),
-          totalPrice: Number(item.total),
-        })),
-      });
+    let fiscalization: Awaited<ReturnType<typeof this.fiscalizationProvider.fiscalize>> | null = null;
+    let fiscalizationError: Error | null = null;
 
+    // ── Attempt fiscalization with exponential-backoff retries ─────────────────
+    //
+    // Retries on transient DPT errors:
+    //   • Network / timeout errors
+    //   • HTTP 429 (rate limited)
+    //   • HTTP 5xx (DPT server-side errors)
+    //
+    // Does NOT retry on:
+    //   • HTTP 400/401/403/404 — invoice data is bad, retries won't help
+    //   • Stub mode — not a real provider, no point retrying
+    //
+    // If all attempts fail, falls through to the OFFLINE_FALLBACK path below.
+
+    const RETRY_ATTEMPTS = 3;
+    const BASE_DELAY_MS   = 1_000;  // 1 second
+    const MAX_DELAY_MS    = 8_000;  // 8 seconds
+
+    for (let attempt = 1; attempt <= RETRY_ATTEMPTS; attempt++) {
+      try {
+        fiscalization = await this.fiscalizationProvider.fiscalize({
+          invoiceId: invoice.id,
+          tenantFiscalCode: invoice.tenant.fiscal_code,
+          amount: Number(invoice.grand_total),
+          paymentMethod,
+          issuedAt,
+          items: invoice.items.map((item) => ({
+            name: item.service_name,
+            quantity: item.quantity,
+            unitPrice: Number(item.unit_price),
+            totalPrice: Number(item.total),
+          })),
+        });
+        // Success — break out of retry loop
+        break;
+      } catch (err: any) {
+        fiscalizationError = err;
+        const isRetriable =
+          attempt < RETRY_ATTEMPTS && (
+            err?.code === 'ECONNRESET' ||
+            err?.code === 'ENOTFOUND' ||
+            err?.code === 'ETIMEDOUT' ||
+            err?.code === 'ECONNREFUSED' ||
+            err?.response?.status === 429 ||
+            (err?.response?.status !== undefined && err.response.status >= 500)
+          );
+
+        if (isRetriable) {
+          // Exponential backoff: 1 s → 2 s → 4 s
+          const delay = Math.min(BASE_DELAY_MS * Math.pow(2, attempt - 1), MAX_DELAY_MS);
+          this.logger.warn(
+            `⚠️  DPT fiscalization attempt ${attempt}/${RETRY_ATTEMPTS} failed ` +
+            `[${err?.response?.status ?? err?.code ?? 'network'}]: ${err.message}. ` +
+            `Retrying in ${delay}ms…`
+          );
+          await new Promise<void>((resolve) => setTimeout(resolve, delay));
+        } else {
+          // Non-retriable or last attempt — stop retrying
+          this.logger.error(
+            `DPT fiscalization failed (non-retriable, attempt ${attempt}/${RETRY_ATTEMPTS}): ${err.message}`
+          );
+          break;
+        }
+      }
+    }
+
+    // ── Apply fiscalization result or fallback to offline ─────────────────────
+
+    if (fiscalization) {
       // Check if fiscalization was done in stub mode
       if (fiscalization.mode === 'stub') {
         this.logger.warn(
@@ -157,8 +213,10 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
         verification_url: fiscalization.verificationUrl,
         warning: fiscalization.mode === 'stub' ? 'This invoice was fiscalized in stub mode and is NOT legally valid.' : undefined,
       };
-    } catch (err: any) {
-      // Offline fallback handling - use crypto.randomInt for secure random numbers
+    }
+
+    // All retry attempts exhausted or non-retriable error — offline fallback
+    {
       const year = issuedAt.getFullYear();
       const random = crypto.randomInt(100000, 999999);
       const tempInvoiceNumber = `OFFLINE_${invoice.tenant.fiscal_code || 'UNCONFIGURED-NIPT'}/${year}/${random}`;
@@ -168,7 +226,7 @@ export class BillingService implements OnModuleInit, OnModuleDestroy {
 
       this.logger.warn(
         `⚠️  Invoice ${id} fiscalized in OFFLINE mode - NOT legally valid!\n` +
-        `DPT fiscalization failed: ${err.message}\n` +
+        `DPT fiscalization failed after ${RETRY_ATTEMPTS} attempts: ${fiscalizationError?.message}\n` +
         `Invoice will be retried automatically when DPT becomes available.`
       );
 

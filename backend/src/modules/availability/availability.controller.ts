@@ -1,6 +1,6 @@
 import {
   Controller, Get, Post, Patch, Delete,
-  Body, Param, Query, UseGuards, ParseUUIDPipe, HttpCode, HttpStatus,
+  Body, Param, Query, UseGuards, UseInterceptors, ParseUUIDPipe, HttpCode, HttpStatus,
 } from '@nestjs/common';
 import { AvailabilityService } from './availability.service.js';
 import { SetAvailabilityDto } from './dto/set-availability.dto.js';
@@ -10,8 +10,11 @@ import { GetAvailableSlotsDto } from './dto/get-slots.dto.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { UserRole } from '@prisma/client';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
+import { TenantInterceptor } from '../../common/interceptors/tenant.interceptor.js';
+import { AuditInterceptor } from '../../common/interceptors/audit.interceptor.js';
 
 @Controller('availability')
+@UseInterceptors(TenantInterceptor, AuditInterceptor)
 @UseGuards()
 export class AvailabilityController {
   constructor(private readonly availability: AvailabilityService) {}

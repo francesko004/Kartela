@@ -24,4 +24,8 @@ export class UpdateTenantDto {
   @IsOptional()
   @IsString()
   preferred_paper?: string;
+
+  @IsOptional()
+  @IsString()
+  logo_url?: string;
 }

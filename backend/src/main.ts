@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe, Logger, VersioningType } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
+import 'reflect-metadata';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const compression = require('compression');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -10,7 +10,10 @@ const cookieParser = require('cookie-parser');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const helmet = require('helmet');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
+const express = require('express');
+// eslint-disable-next-line @typescript-eslint/no-var-requires
 const rateLimit = require('express-rate-limit');
+import { ConfigService } from '@nestjs/config';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 import { EnvValidationService } from './config/env-validation.service.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -85,6 +88,13 @@ async function bootstrap() {
 
   // Enable Cookie parser middleware for HttpOnly refresh tokens
   app.use(cookieParser());
+
+  // Raise body-parser limits so logo/avatar uploads don't 413.
+  // NestJS/NEX-185: default is 100KB; raise to 5 MB for base64 logos + JSON payloads.
+  const jsonParser = express.json({ limit: '5mb' });
+  const urlencodedParser = express.urlencoded({ extended: true, limit: '5mb' });
+  app.use(jsonParser);
+  app.use(urlencodedParser);
 
   // Enable URI-based API versioning
   app.enableVersioning({

@@ -111,7 +111,7 @@ The `deploy.sh` script will:
 
 ### Manual Steps
 
-1. **Configure DNS** — Point `app.kartela.al` and `api.kartela.al` to your VPS IP
+1. **Configure DNS** — Point `kartela.al` and `api.kartela.al` to your VPS IP
 2. **Configure SMTP** — Edit `.env` with your SMTP credentials for email verification
 3. **Configure PokPay** — Add payment processor credentials for subscriptions
 4. **Set up firewall** — `sudo ufw allow 22,80,443 && sudo ufw enable`

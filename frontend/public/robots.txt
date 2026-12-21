@@ -4,4 +4,4 @@ Disallow: /dashboard/
 Disallow: /api/
 Disallow: /admin/
 
-Sitemap: https://app.kartela.al/sitemap.xml
+Sitemap: https://kartela.al/sitemap.xml

@@ -78,7 +78,7 @@ REDIS_PASSWORD=${REDIS_PASS}
 REDIS_HOST=redis
 REDIS_PORT=6379
 REDIS_URL=redis://:${REDIS_PASS}@redis:6379
-FRONTEND_ORIGIN=https://app.kartela.al
+FRONTEND_ORIGIN=https://kartela.al
 JWT_SECRET=${JWT_SECRET}
 REFRESH_JWT_SECRET=${REFRESH_SECRET}
 # FIXED 2026-12-21 (Phase 0 OPS-H1): docker-compose.prod.yml hard-requires these;
@@ -121,7 +121,7 @@ NEXT_PUBLIC_ENABLE_DEMO_ACCOUNTS=false
 POSTGRES_USER=kartela
 POSTGRES_PASSWORD=${DB_PASSWORD}
 POSTGRES_DB=kartela_emr
-APP_DOMAIN=app.kartela.al
+APP_DOMAIN=kartela.al
 API_DOMAIN=api.kartela.al
 EOF
 
@@ -218,7 +218,7 @@ if [ "${SEED_DEMO_ACCOUNTS:-false}" = "true" ]; then
     echo ""
 fi
 echo "Next steps:"
-echo "  1. Configure DNS A records for app.kartela.al and api.kartela.al → <your-vps-ip>"
+echo "  1. Configure DNS A records for kartela.al and api.kartela.al → <your-vps-ip>"
 echo "  2. Configure SMTP settings in $ENV_FILE"
 echo "  3. Configure PokPay credentials in $ENV_FILE"
 echo "  4. Set up firewall: sudo ufw allow 22,80,443 && sudo ufw enable"

@@ -1,3 +1,6 @@
+# Canonical public origins: https://kartela.al (app) and https://api.kartela.al (API).
+# Auth cookies are set with Domain=APP_DOMAIN (kartela.al) from the api host; keep
+# APP_DOMAIN=kartela.al (never a sibling like app.kartela.al) or browsers reject them.
 {
 	auto_https off
 }

@@ -10,6 +10,8 @@
 # =============================================================================
 
 set -euo pipefail
+# Files created here (.env, backups) contain secrets / PHI: keep them private.
+umask 077
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -106,12 +108,17 @@ RATE_LIMIT_GENERAL_MAX=200
 RATE_LIMIT_AUTH_MAX=15
 RATE_LIMIT_WINDOW_MS=900000
 
-# PokPay — configure with your merchant credentials
+# PokPay — fill in with your merchant credentials (leave empty to keep
+# checkout/webhook disabled; the webhook fails closed without a secret).
 POKPAY_ENV=staging
-POKPAY_KEY_ID=\${POKPAY_KEY_ID:-}
-POKPAY_KEY_SECRET=\${POKPAY_KEY_SECRET:-}
-POKPAY_MERCHANT_ID=\${POKPAY_MERCHANT_ID:-}
-POKPAY_WEBHOOK_SECRET=\${POKPAY_WEBHOOK_SECRET:-}
+POKPAY_KEY_ID=
+POKPAY_KEY_SECRET=
+POKPAY_MERCHANT_ID=
+POKPAY_WEBHOOK_SECRET=
+
+# Google OAuth (optional; fill both to enable social login)
+GOOGLE_CLIENT_ID=
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=
 
 # Frontend
 NEXT_PUBLIC_API_URL=https://api.kartela.al/api/v1
@@ -133,6 +140,9 @@ EOF
     echo ""
 fi
 
+# Secrets file must never be group/world readable.
+chmod 600 "$ENV_FILE" 2>/dev/null || true
+
 # 4. Copy compose file if not exists
 if [ ! -f "$COMPOSE_FILE" ]; then
     if [ -f "$PROJECT_DIR/docker-compose.prod.yml" ]; then
@@ -147,19 +157,19 @@ fi
 # 5. Pull latest images / build
 echo -e "${BLUE}Building production images...${NC}"
 cd "$PROJECT_DIR"
+BACKEND_IMAGE="kartela-backend"
+FRONTEND_IMAGE="kartela-frontend"
+# Keep the currently-running images so a failed health gate can roll back.
+if docker image inspect "$BACKEND_IMAGE:latest" >/dev/null 2>&1; then
+    docker tag "$BACKEND_IMAGE:latest" "$BACKEND_IMAGE:previous"
+fi
+if docker image inspect "$FRONTEND_IMAGE:latest" >/dev/null 2>&1; then
+    docker tag "$FRONTEND_IMAGE:latest" "$FRONTEND_IMAGE:previous"
+fi
 docker compose -f docker-compose.prod.yml pull 2>/dev/null || true
 docker compose -f docker-compose.prod.yml build --no-cache
 
-# 6. Start services
-echo -e "${BLUE}Starting services...${NC}"
-docker compose -f docker-compose.prod.yml up -d
-
-# 7. Wait for database
-echo -e "${BLUE}Waiting for database...${NC}"
-sleep 5
-
-# 8. Run migrations
-echo -e "${BLUE}Running database migrations...${NC}"
+# 6. Read DB owner credentials (never printed) and start data services first.
 # Migrations are DDL and MUST run as the database OWNER, not as the non-superuser
 # application role that DATABASE_URL points at after the RLS cutover
 # (see docs/RLS_ROLLOUT.md section 10). Build the owner URL from the .env values.
@@ -167,13 +177,80 @@ MIG_POSTGRES_USER=$(grep -E '^POSTGRES_USER=' "$ENV_FILE" 2>/dev/null | tail -1 
 MIG_POSTGRES_PASSWORD=$(grep -E '^POSTGRES_PASSWORD=' "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"' | tr -d "'")
 MIG_POSTGRES_DB=$(grep -E '^POSTGRES_DB=' "$ENV_FILE" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"' | tr -d "'")
 MIGRATION_DATABASE_URL="postgresql://${MIG_POSTGRES_USER:-kartela}:${MIG_POSTGRES_PASSWORD}@postgres:5432/${MIG_POSTGRES_DB:-kartela_emr}"
-docker compose -f docker-compose.prod.yml exec -T -e DATABASE_URL="$MIGRATION_DATABASE_URL" backend npx prisma migrate deploy --schema=./prisma/schema.prisma || {
-    echo -e "${YELLOW}Migration command failed. Retrying in 10s...${NC}"
-    sleep 10
-    docker compose -f docker-compose.prod.yml exec -T -e DATABASE_URL="$MIGRATION_DATABASE_URL" backend npx prisma migrate deploy --schema=./prisma/schema.prisma
+
+echo -e "${BLUE}Starting data services...${NC}"
+docker compose -f docker-compose.prod.yml up -d postgres redis
+for i in $(seq 1 30); do
+    if docker compose -f docker-compose.prod.yml exec -T postgres \
+         pg_isready -U "${MIG_POSTGRES_USER:-kartela}" -d "${MIG_POSTGRES_DB:-kartela_emr}" >/dev/null 2>&1; then
+        break
+    fi
+    sleep 1
+done
+
+# 7. Pre-deploy backup (must succeed before any schema change).
+echo -e "${BLUE}Taking pre-deploy database backup...${NC}"
+BACKUP_DIR="$PROJECT_DIR/backups"
+mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
+BACKUP_FILE="$BACKUP_DIR/kartela_db_predeploy_$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
+docker compose -f docker-compose.prod.yml exec -T postgres \
+    pg_dump -U "${MIG_POSTGRES_USER:-kartela}" -d "${MIG_POSTGRES_DB:-kartela_emr}" | gzip > "$BACKUP_FILE"
+if [ ! -s "$BACKUP_FILE" ] || ! gunzip -t "$BACKUP_FILE"; then
+    echo -e "${RED}Pre-deploy backup failed validation; aborting before migration.${NC}"
+    rm -f "$BACKUP_FILE"
+    exit 1
+fi
+echo -e "${GREEN}✓ Pre-deploy backup: $BACKUP_FILE${NC}"
+
+# Roll the app containers back to :previous if the switch or health gate fails.
+# Database migrations are NOT reverted; the pre-deploy backup is the restore point.
+rollback() {
+    local reason="$1" ok=0
+    echo -e "${RED}✗ $reason — rolling app images back to :previous${NC}" >&2
+    if docker image inspect "$BACKEND_IMAGE:previous" >/dev/null 2>&1; then
+        docker tag "$BACKEND_IMAGE:previous" "$BACKEND_IMAGE:latest"
+        if docker image inspect "$FRONTEND_IMAGE:previous" >/dev/null 2>&1; then
+            docker tag "$FRONTEND_IMAGE:previous" "$FRONTEND_IMAGE:latest"
+        fi
+        docker compose -f docker-compose.prod.yml up -d backend frontend || true
+        for _ in $(seq 1 15); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/api/v1/health/ready || true)" = "200" ]; then
+                ok=1
+                break
+            fi
+            sleep 2
+        done
+        if [ "$ok" = "1" ]; then
+            echo -e "${YELLOW}Rollback healthy: previous app images are serving again.${NC}" >&2
+        else
+            echo -e "${RED}WARNING: previous images restarted but readiness is still failing.${NC}" >&2
+        fi
+        echo -e "${YELLOW}NOTE: database migrations were NOT reverted. Pre-deploy backup: $BACKUP_FILE${NC}" >&2
+    else
+        echo -e "${RED}No :previous image available — manual intervention required (backup: $BACKUP_FILE)${NC}" >&2
+    fi
+    exit 1
 }
 
-# 9. Seed demo accounts (optional - disabled by default for production)
+# 8. Run migrations in a one-off backend container BEFORE switching app traffic.
+echo -e "${BLUE}Running database migrations...${NC}"
+MIGRATE_CMD=(docker compose -f docker-compose.prod.yml run --rm --no-deps -T \
+    -e "DATABASE_URL=$MIGRATION_DATABASE_URL" \
+    backend npx prisma migrate deploy --schema=./prisma/schema.prisma)
+if ! "${MIGRATE_CMD[@]}"; then
+    echo -e "${YELLOW}Migration command failed. Retrying in 10s...${NC}"
+    sleep 10
+    "${MIGRATE_CMD[@]}"
+fi
+
+# 9. Switch application containers to the newly built images.
+echo -e "${BLUE}Starting application services...${NC}"
+if ! docker compose -f docker-compose.prod.yml up -d; then
+    rollback "app container switch failed"
+fi
+
+# 10. Seed demo accounts (optional - disabled by default for production)
 if [ "${SEED_DEMO_ACCOUNTS:-false}" = "true" ]; then
     echo -e "${BLUE}Seeding demo accounts...${NC}"
     docker compose -f docker-compose.prod.yml exec -T backend npx ts-node --project tsconfig.seed.json scripts/seed-demo-accounts.ts || {
@@ -184,24 +261,28 @@ else
     echo -e "${YELLOW}Skipping demo account seeding. Set SEED_DEMO_ACCOUNTS=true to enable.${NC}"
 fi
 
-# 10. Health check
+# 11. Health check (retry; fail the deploy if either check stays down)
 echo -e "${BLUE}Checking service health...${NC}"
-sleep 3
-HEALTH_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost/api/v1/health/live || echo "000")
-READY_STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost/api/v1/health/ready || echo "000")
-if [ "$HEALTH_STATUS" = "200" ]; then
-    echo -e "${GREEN}✓ Backend is healthy via Caddy (HTTP $HEALTH_STATUS)${NC}"
+wait_http() {
+    local url="$1" tries="${2:-15}" code="000"
+    for _ in $(seq 1 "$tries"); do
+        code=$(curl -s -o /dev/null -w "%{http_code}" "$url" || true)
+        [ "$code" = "200" ] && break
+        sleep 2
+    done
+    printf '%s' "$code"
+}
+HEALTH_STATUS=$(wait_http http://localhost/api/v1/health/live 15)
+READY_STATUS=$(wait_http http://localhost/api/v1/health/ready 15)
+if [ "$HEALTH_STATUS" = "200" ] && [ "$READY_STATUS" = "200" ]; then
+    echo -e "${GREEN}✓ Backend live + readiness checks passed (HTTP 200)${NC}"
 else
-    echo -e "${YELLOW}⚠ Backend live check returned HTTP $HEALTH_STATUS${NC}"
+    echo -e "${RED}✗ Health check failed (live=$HEALTH_STATUS ready=$READY_STATUS).${NC}"
     echo "Check logs: docker compose -f docker-compose.prod.yml logs backend"
-fi
-if [ "$READY_STATUS" = "200" ]; then
-    echo -e "${GREEN}✓ Backend readiness check passed (HTTP $READY_STATUS)${NC}"
-else
-    echo -e "${YELLOW}⚠ Backend readiness check returned HTTP $READY_STATUS${NC}"
+    rollback "health check failed (live=$HEALTH_STATUS ready=$READY_STATUS)"
 fi
 
-# 11. Summary
+# 12. Summary
 echo ""
 echo -e "${GREEN}=== DEPLOYMENT COMPLETE ===${NC}"
 echo ""

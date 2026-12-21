@@ -2,7 +2,10 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
-    user: "999:999"
+    # postgres:16-alpine runs the postgres user as UID/GID 70 (Debian is 999).
+    # With cap_drop: ALL, any other UID cannot chown/chmod the data directory
+    # and initdb fails with "Operation not permitted".
+    user: "70:70"
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -60,11 +63,14 @@ services:
           cpus: "0.1"
 
   backend:
+    # Deterministic image names so deploy/rollback can tag :previous and restore it.
+    image: kartela-backend:latest
     build:
       context: .
       dockerfile: docker/Dockerfile.backend
     restart: unless-stopped
-    user: "1000:1000"
+    # No user: override — the image already runs as nestjs (UID/GID 1001),
+    # which owns /app/uploads. Forcing 1000:1000 makes uploads fail with EACCES.
     security_opt:
       - no-new-privileges:true
     cap_drop:
@@ -97,6 +103,16 @@ services:
       ADMIN_JWT_COOKIE_DOMAIN: ${ADMIN_JWT_COOKIE_DOMAIN:-}
       PRESCRIPTION_SIGNING_KEY: ${PRESCRIPTION_SIGNING_KEY:?PRESCRIPTION_SIGNING_KEY must be set}
       MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?MFA_ENCRYPTION_KEY must be set}
+      # Payments / integrations. Empty POKPAY_* keeps checkout/webhook disabled
+      # (webhook fails closed); configure them in /opt/kartela/.env to enable.
+      POKPAY_ENV: ${POKPAY_ENV:-staging}
+      POKPAY_KEY_ID: ${POKPAY_KEY_ID:-}
+      POKPAY_KEY_SECRET: ${POKPAY_KEY_SECRET:-}
+      POKPAY_MERCHANT_ID: ${POKPAY_MERCHANT_ID:-}
+      POKPAY_WEBHOOK_SECRET: ${POKPAY_WEBHOOK_SECRET:-}
+      SMS_PROVIDER: ${SMS_PROVIDER:-stub}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      LOCAL_UPLOAD_DIR: /app/uploads
       FISCALIZATION_PROVIDER: ${FISCALIZATION_PROVIDER:-stub}
       CRON_SECRET: ${CRON_SECRET:?CRON_SECRET must be set}
       SIGNATURE_PROVIDER: ${SIGNATURE_PROVIDER:-local}
@@ -133,6 +149,7 @@ services:
         max-file: "3"
 
   frontend:
+    image: kartela-frontend:latest
     build:
       context: ./frontend
       dockerfile: ../docker/Dockerfile.frontend

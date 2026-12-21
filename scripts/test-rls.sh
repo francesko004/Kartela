@@ -16,6 +16,14 @@ TS=$(date +%s)
 DB="rls_test_${TS}"
 APP_PASS="rls_test_app_${TS}"
 
+ADMIN_URL=$(python3 - "$SUPERUSER_URL" <<'PY'
+import sys
+from urllib.parse import urlparse, urlunparse
+u = urlparse(sys.argv[1])
+print(urlunparse(u._replace(path='/postgres', query='', fragment='')))
+PY
+)
+
 OWNER_URL=$(python3 - "$SUPERUSER_URL" "$DB" <<'PY'
 import sys
 from urllib.parse import urlparse, urlunparse
@@ -33,12 +41,20 @@ PY
 )
 
 cleanup() {
-  psql "$OWNER_URL" -v ON_ERROR_STOP=1 -qc "DROP DATABASE IF EXISTS ${DB}" >/dev/null 2>&1 || true
+  # DROP DATABASE must run against the admin database, not the database being dropped.
+  case "$DB" in
+    rls_test_*)
+      psql "$ADMIN_URL" -v ON_ERROR_STOP=1 -qc "DROP DATABASE IF EXISTS \"${DB}\" WITH (FORCE)" >/dev/null 2>&1 || true
+      ;;
+    *)
+      echo "SAFETY: refusing to drop database '${DB}' (unexpected name)" >&2
+      ;;
+  esac
 }
 trap cleanup EXIT
 
 echo "==> Creating test database ${DB}"
-psql "$OWNER_URL" -v ON_ERROR_STOP=1 -qc "CREATE DATABASE ${DB}"
+psql "$ADMIN_URL" -v ON_ERROR_STOP=1 -qc "CREATE DATABASE \"${DB}\""
 
 echo "==> Applying migrations (schema + RLS) as owner"
 DATABASE_URL="$OWNER_URL" npx prisma migrate deploy --schema=prisma/schema.prisma

@@ -5,8 +5,8 @@
 # Checks system health: CPU, memory, disk, Docker containers, backend health.
 # Sends alerts when thresholds are breached. No 3rd-party monitoring tool required.
 #
-# Schedule: every 1 minute via cron.
-#   * * * * * /opt/kartela/scripts/monitor.sh >> /var/log/kartela-monitor.log 2>&1
+# Schedule: every 1 minute via cron (installed by scripts/setup-vps.sh).
+#   * * * * * /opt/kartela/scripts/monitor.sh >> /opt/kartela/backups/monitor.log 2>&1
 #
 # Alerts are logged to stderr (captured by cron) and can be forwarded to
 # Telegram/email via ALERT_WEBHOOK env var.
@@ -17,7 +17,23 @@ set -euo pipefail
 CPU_THRESHOLD="${CPU_THRESHOLD:-90}"      # percent
 MEM_THRESHOLD="${MEM_THRESHOLD:-90}"      # percent
 DISK_THRESHOLD="${DISK_THRESHOLD:-95}"    # percent
+PROJECT_DIR="${PROJECT_DIR:-/opt/kartela}"
+ENV_FILE="${ENV_FILE:-$PROJECT_DIR/.env}"
+HEALTH_URL="${HEALTH_URL:-http://localhost/api/v1/health/live}"
 ALERT_WEBHOOK="${ALERT_WEBHOOK:-}"        # optional webhook URL for alerts
+
+get_env() {
+  local key="$1" value=""
+  if [ -f "$ENV_FILE" ]; then
+    value=$(grep -E "^${key}=" "$ENV_FILE" | tail -1 | cut -d= -f2- \
+      | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//" || true)
+  fi
+  printf '%s' "$value"
+}
+
+if [ -z "$ALERT_WEBHOOK" ] && [ -f "$ENV_FILE" ]; then
+  ALERT_WEBHOOK=$(get_env ALERT_WEBHOOK)
+fi
 
 ALERTS=""
 
@@ -26,10 +42,16 @@ send_alert() {
   local severity="${2:-WARNING}"
   echo "[$(date -Is)] [${severity}] ${message}" >&2
   if [ -n "$ALERT_WEBHOOK" ]; then
-    curl -s -X POST "$ALERT_WEBHOOK" \
-      -H "Content-Type: application/json" \
-      -d "{\"severity\":\"${severity}\",\"message\":\"${message}\",\"timestamp\":\"$(date -Is)\"}" \
-      >/dev/null 2>&1 || true
+    # JSON-encode the payload so quotes/newlines in messages cannot break it.
+    local payload
+    payload=$(python3 -c 'import json,sys; print(json.dumps({"severity":sys.argv[1],"message":sys.argv[2],"timestamp":sys.argv[3]}))' \
+      "$severity" "$message" "$(date -Is)" 2>/dev/null || true)
+    if [ -n "$payload" ]; then
+      curl -s -X POST "$ALERT_WEBHOOK" \
+        -H "Content-Type: application/json" \
+        -d "$payload" \
+        >/dev/null 2>&1 || true
+    fi
   fi
 }
 
@@ -67,7 +89,7 @@ if command -v docker &>/dev/null; then
 fi
 
 # ── Backend Health Check ──────────────────────────────────────────────────────
-HEALTH=$(curl -s -f -o /dev/null -w "%{http_code}" http://localhost:4000/api/v1/health/live 2>/dev/null || echo "000")
+HEALTH=$(curl -s -f -o /dev/null -w "%{http_code}" "$HEALTH_URL" 2>/dev/null || echo "000")
 if [ "$HEALTH" != "200" ]; then
   ALERTS="${ALERTS}\nBackend health check failed (HTTP ${HEALTH})"
   send_alert "Backend health check failed (HTTP ${HEALTH})" "CRITICAL"

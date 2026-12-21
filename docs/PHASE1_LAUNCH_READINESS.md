@@ -2,6 +2,8 @@
 
 **Date:** 2026-12-21 · **Scope:** transition from Phase 0 (audit + remediation) to Phase 1 (production launch) · **Status:** **CODE-READY.** The launch critical path is gated on production access (yours) + two human reviews — not on further code.
 
+> **⚠️ CRITICAL UPDATE (cycle 18, after this assessment was written):** the **entire CI pipeline is currently DOWN** — every GitHub Actions job fails at job-init (repo/environment-level, not workflow content; proven with a minimal `echo` job that also failed at 0 steps). The "CI job" evidence below for the cross-tenant, immutability, perf, and E2E gates is therefore **not currently executing in CI** — those suites pass **locally**, but CI enforcement is suspended. **Fixing the CI is now a launch prerequisite** (checklist item 0). Local verification results are unaffected; what is lost is the automated safety net a production deploy should have.
+
 This assessment maps each release criterion to its current state, summarises what is verified-ready, and gives an ordered launch checklist. It is the companion to `audit-reports/phase0-2026-12/00-CONSOLIDATED-PLAN.md` (the full Phase 0 history, cycles 1–14).
 
 ---
@@ -52,6 +54,7 @@ These are the only things standing between the current code and a defensible pro
 
 ## 4. Launch checklist (ordered)
 
+- [ ] 0. **Fix the CI pipeline — PREREQUISITE (cycle 18 finding).** Every Actions job fails at job-init (environment-level, not workflow content). Diagnose via the GitHub Actions UI (the job-init error message) + repo/org **Settings → Actions → General** + **billing/quota**; get a green run before deploying. Until CI is back, run the test / build / RLS / dependency+secret-scan gates **manually**.
 - [ ] 1. Repo set to **private**.
 - [ ] 2. **Credential rotation** complete (CREDENTIAL_ROTATION.md); demo accounts removed/rotated in prod.
 - [ ] 3. Background jobs wrapped; **staged RLS rollout** applied + verified (RLS_ROLLOUT.md, test-rls.sh).
